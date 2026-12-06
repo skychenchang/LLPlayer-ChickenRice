@@ -102,6 +102,51 @@
                         </Grid>
                     </DockPanel>
 
+                    <TextBlock
+                        Text="Online Subtitles (SubtitleCat)"
+                        FontWeight="Medium"
+                        Margin="0 12 0 4" />
+
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Width="180">Enable online search</TextBlock>
+                        <ToggleButton IsChecked="{Binding FL.PlayerConfig.Subtitles.SearchOnline}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Width="180">Search timeout (sec)</TextBlock>
+                        <TextBox
+                            Width="80"
+                            HorizontalContentAlignment="Left"
+                            Text="{Binding FL.PlayerConfig.Subtitles.SubtitleCatConfig.SearchTimeoutSeconds}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Width="180">Max candidates</TextBlock>
+                        <TextBox
+                            Width="80"
+                            HorizontalContentAlignment="Left"
+                            Text="{Binding FL.PlayerConfig.Subtitles.SubtitleCatConfig.MaxCandidates}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Width="180">Max alternatives</TextBlock>
+                        <TextBox
+                            Width="80"
+                            HorizontalContentAlignment="Left"
+                            Text="{Binding FL.PlayerConfig.Subtitles.SubtitleCatConfig.MaxAlternatives}" />
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Width="180">Append 简体中文 keyword</TextBlock>
+                        <ToggleButton IsChecked="{Binding FL.PlayerConfig.Subtitles.SubtitleCatConfig.AppendLanguageKeyword}" />
+                    </StackPanel>
+
+                    <TextBlock Margin="0 6 0 0" Opacity="0.75" TextWrapping="Wrap">
+                        <Hyperlink Style="{StaticResource MyHyperLink}" NavigateUri="https://www.subtitlecat.com/" helpers:HyperlinkHelper.OpenInBrowser="True">
+                            SubtitleCat
+                        </Hyperlink>
+                    </TextBlock>
+
                     <StackPanel Orientation="Horizontal">
                         <TextBlock
                             Width="180">

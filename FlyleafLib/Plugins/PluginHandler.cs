@@ -420,9 +420,10 @@ public class PluginHandler
 
         return false;
     }
-    public void SearchOnlineSubtitles()
+    /// <summary>Runs the online subtitle plugins for the selected item. <paramref name="force"/> re-runs the search even when it already ran (menu "retry").</summary>
+    public void SearchOnlineSubtitles(bool force = false)
     {
-        if (!Playlist.Selected.SearchedOnline && Config.Subtitles.SearchOnline && (Config.Subtitles.SearchOnlineOnInputType == null || Config.Subtitles.SearchOnlineOnInputType.Count == 0 || Config.Subtitles.SearchOnlineOnInputType.Contains(Playlist.InputType)))
+        if ((force || !Playlist.Selected.SearchedOnline) && Config.Subtitles.SearchOnline && (Config.Subtitles.SearchOnlineOnInputType == null || Config.Subtitles.SearchOnlineOnInputType.Count == 0 || Config.Subtitles.SearchOnlineOnInputType.Contains(Playlist.InputType)))
         {
             Log.Debug("[Subtitles] Searching Online");
             var plugins = PluginsSearchOnlineSubtitles.Values.OrderBy(x => x.Priority);

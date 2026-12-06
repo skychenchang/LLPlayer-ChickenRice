@@ -1,341 +1,78 @@
-[README.md](https://github.com/user-attachments/files/34482765/README.md)
+# LLPlayer-ChickenRice 0.3.9
+
 <p align="center"><img height="96" src="./LLPlayer.png"></p>
 
-<h1 align="center">LLPlayer-ChickenRice 0.3.5</h1>
-
-<h3 align="center">边播放边翻译的播放器 · 日语视频一键出中文字幕</h3>
-
 <p align="center">
-在 <a href="https://github.com/umlx5h/LLPlayer">LLPlayer</a> 基础上集成了
-<a href="https://github.com/TransWithAI/Faster-Whisper-TransWithAI-ChickenRice">TransWithAI ChickenRice</a>
-日译中引擎，并把界面完整中文化。
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows">
+  <img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License">
 </p>
 
-<p align="center">
-<a href="https://github.com/skychenchang/LLPlayer-ChickenRice/releases">下载发布版</a> ·
-<a href="./README.en.md">English README</a> ·
-<a href="#五chickenrice-日语音频转简体中文字幕重点">ChickenRice 使用指南</a>
-</p>
+**打开日语视频，直接看中文字幕。** 在 [LLPlayer](https://github.com/umlx5h/LLPlayer) 基础上集成 [TransWithAI ChickenRice](https://github.com/TransWithAI/Faster-Whisper-TransWithAI-ChickenRice) 日译中引擎，界面完整中文化。
+
+[发布页](https://github.com/skychenchang/LLPlayer-ChickenRice/releases) · [English README](./README.en.md) · [ChickenRice 指南](#chickenrice-日译中)
 
 ![主界面](./LLPlayer-screenshot.jpg)
 
 ---
 
-## 目录
+## 为什么选它
 
-- [一、软件介绍](#一软件介绍)
-- [二、核心功能一览](#二核心功能一览)
-- [三、系统要求](#三系统要求)
-- [四、快速上手](#四快速上手)
-- [五、ChickenRice 日语音频转简体中文字幕（重点）](#五chickenrice-日语音频转简体中文字幕重点)
-  - [5.1 这项功能能做什么](#51-这项功能能做什么)
-  - [5.2 输入与输出格式](#52-输入与输出格式)
-  - [5.3 工作原理](#53-工作原理)
-  - [5.4 一次性准备（首次使用）](#54-一次性准备首次使用)
-  - [5.5 操作步骤](#55-操作步骤)
-  - [5.6 参数说明](#56-参数说明)
-  - [5.7 注意事项](#57-注意事项)
-  - [5.8 故障排查](#58-故障排查)
-- [六、其他常用功能](#六其他常用功能)
-  - [检查更新（0.3.5 新增）](#检查更新035-新增)
-- [七、界面语言](#七界面语言)
-- [八、从源码构建](#八从源码构建)
-- [九、目录结构](#九目录结构)
-- [十、常见问题](#十常见问题)
-- [十一、致谢与许可](#十一致谢与许可)
+**日语语音直接出中文**
+ChickenRice 模型做的是「日语语音 → 中文文本」，一步到位，不走「先日文 ASR、再机翻」的两段式流程。
+
+**完全离线**
+识别、翻译都在本机完成，不上传视频、不调用在线翻译接口、不产生费用。
+
+**边看边出字幕**
+不必等整部片子跑完。播放时已生成的字幕立即显示，其余随进度陆续出现，画面上有识别进度提示。
+
+**没有字幕时的兜底**
+内嵌、外挂、本地字幕都没有命中时，会自动去 SubtitleCat 搜索简体中文字幕；失败静默回退，不打断播放。
 
 ---
 
-## 一、软件介绍
-
-**LLPlayer-ChickenRice** 是一个面向语言学习者的本地视频播放器。它在普通播放器的「播放」之上，加了一整套**字幕流水线**：生成字幕、翻译字幕、双字幕对照、点词查义、导出字幕。
-
-本项目相对上游 [LLPlayer](https://github.com/umlx5h/LLPlayer) 有两点主要变化：
-
-1. **新增 ChickenRice 日译中引擎**：针对「日语视频 → 简体中文字幕」这一场景，直接调用 TransWithAI 微调模型，**一次生成中文成品字幕**，不需要「先日文 ASR、再机器翻译」的两段式流程，也不消耗任何在线翻译额度。
-2. **界面完整中文化**：右键菜单、底部控制栏、全部设置页与设置窗口标题均为中文，默认语言即中文，并可在设置中一键切回 English。
-
-适合谁用：
-
-- 看日语生肉视频（动画、日剧、访谈、网课、会议录像）想直接得到中文字幕的人；
-- 需要把日语视频整理成 SRT 字幕文件的人；
-- 想对照「原文 + 译文」学习语言的人。
-
----
-
-## 二、核心功能一览
+## 核心功能
 
 | 功能 | 说明 |
 |---|---|
-| **ChickenRice 日译中** | 整文件离线处理，日语语音直接输出简体中文字幕；播放启动即可看到已生成字幕，其余随播放进度出现（[详见第五章](#五chickenrice-日语音频转简体中文字幕重点)） |
-| **检查更新（0.3.5 新增）** | `Ctrl+,` → 关于 → `检查更新`，显示当前版本与线上最新正式发布版本，四种结果可区分（[详见第六章](#检查更新035-新增)） |
-| 实时语音识别 | `whisper.cpp` / `faster-whisper` 两套引擎，按音频块流式出字幕，支持直播与在线视频 |
-| 字幕翻译 | Google / DeepL / OpenAI / Claude / Ollama / LM Studio 等多种翻译后端，可把任意语言字幕译为中文 |
-| 双字幕对照 | 主字幕 + 副字幕同时显示，可一份原文一份译文，可设置分隔线与位置 |
-| 位图字幕 OCR | 内嵌图形字幕（PGS/VobSub）实时转文本 |
-| 点词查义 | 点击字幕中的单词弹出释义，可对接 Yomitan、10ten、PDIC 等外部词典 |
-| 在线视频 | 内置 yt-dlp 插件，可直接粘贴 URL 播放网络视频 |
-| 字幕导出 | 把生成/翻译结果导出为 SRT（UTF-8，可选 BOM） |
+| **ChickenRice 日译中** | 整文件离线处理，日语语音输出简体中文字幕；可导出 SRT |
+| **引擎一键安装** | 自动检测显卡/显存/驱动/CUDA，推荐匹配的 `-translate` 包并完成分卷下载、校验、解压、落盘 |
+| **在线字幕（SubtitleCat）** | 按片名自动搜索中文字幕，命中即挂载，支持多候选、繁转简、去水印、失败重试 |
+| **实时语音识别** | `whisper.cpp` / `faster-whisper` 两套引擎，流式出字幕，支持直播与在线视频 |
+| **字幕翻译** | Google / DeepL / OpenAI / Claude / Ollama / LM Studio 等后端，可把任意语言字幕译为中文 |
+| **双字幕对照** | 主字幕 + 副字幕同时显示，可一份原文一份译文 |
+| **点词查义** | 点击字幕单词弹出释义，可对接 Yomitan、10ten、PDIC 等外部词典 |
+| **位图字幕 OCR** | 内嵌 PGS / VobSub 图形字幕实时转文本 |
+| **在线视频** | 内置 yt-dlp 插件，可粘贴 URL 播放 |
+| **录制** | 视频菜单 → 录制（开始/停止），仅封装不重编码 |
+| **检查更新** | 设置 → 关于 → 检查更新，对比 GitHub 最新正式版 |
 
 ---
 
-## 三、系统要求
+## 系统要求
 
 | 项 | 要求 |
 |---|---|
 | 操作系统 | Windows 10 x64 1903+ / Windows 11 |
-| 运行时 | .NET 10 Desktop Runtime（发布包内已附带所需程序集，仍建议系统安装） |
+| 运行时 | .NET 10 Desktop Runtime（发布包内已附带所需程序集） |
 | 运行库 | Microsoft Visual C++ Redistributable 2022+ |
-| 显卡（推荐） | NVIDIA 显卡 + 驱动；ChickenRice 默认 `cuda` |
-| 磁盘 | 播放器本体约 500 MB；ChickenRice 引擎 + 模型另需约 3.5 GB |
-| 无 N 卡 | 可用 ChickenRice 的 CPU 版（速度明显慢），或改用 `faster-whisper` |
+| 显卡 | NVIDIA（CUDA 11.8 / 12.2 / 12.8）；AMD 独显（ROCm，gfx101x–gfx120x）；无独显可用 CPU |
+| 显存 | GPU 模式建议 ≥ 6 GB；4–5.9 GB 走低显存档；低于 4 GB 建议 CPU |
+| 磁盘 | 播放器约 500 MB；ChickenRice 引擎安装后约 8 GB |
 
 ---
 
-## 四、快速上手
+## 下载与安装
 
-1. **解压即用**：把发布包解压到任意目录（路径不要含特殊字符），双击 `LLPlayer.exe`。
-2. **打开视频**：把视频拖进窗口，或右键 → `打开文件`（`Ctrl+O`），也可 `粘贴网址` 播放在线视频。
-3. **打开设置**：`Ctrl+,` 或点右下角齿轮（`打开设置`）。左侧分类为 播放器 / 视频 / 音频 / 字幕 / 快捷键 / 偏移 / 鼠标 / 主题 / 插件 / 关于。
-4. **想要中文字幕**：按[第五章](#五chickenrice-日语音频转简体中文字幕重点)配置 ChickenRice 即可；想要实时字幕则用 `faster-whisper`。
+1. 到 [发布页](https://github.com/skychenchang/LLPlayer-ChickenRice/releases) 下载 `LLPlayer-ChickenRice-v0.3.9.zip`。
+2. 解压到任意目录（路径不要含特殊字符），双击 `LLPlayer.exe`。
+3. 首次运行会在程序目录生成配置文件。
+4. ChickenRice 引擎首次使用时在播放器内一键下载，不需要手动解压放置。
 
-> 界面默认就是中文。若显示为英文，见[第七章](#七界面语言)切换。
+### 从源码构建
 
----
-
-## 五、ChickenRice 日语音频转简体中文字幕（重点）
-
-### 5.1 这项功能能做什么
-
-给一段**日语语音**的本地视频/音频，播放器会调用本机的 ChickenRice 引擎（TransWithAI 基于 Whisper large-v2 微调的日译中模型），**整段处理**后产出**简体中文字幕**，并直接挂到播放器字幕轨上：
-
-- **不需要**先出日文字幕再翻译：模型本身做的是「日语语音 → 中文文本」，一步到位，译文比「ASR + 机翻」更连贯，专有名词与人称更稳；
-- **完全离线**：不联网、不调用任何翻译 API，不产生费用，也不会上传你的视频；
-- **边处理边看**：不必等整部片子跑完——播放一开始就能看到已经生成的部分，后续字幕随播放进度陆续出现；
-- **可导出**：处理完可一键导出 SRT，用于剪辑、压制或做字幕文件。
-
-**适用场景**：日语动画 / 日剧 / 电影 / 访谈 / 网课 / 会议录像 / 播客（音频文件同样支持）。
-
-**不适用场景**：
-
-| 场景 | 建议 |
-|---|---|
-| 直播流、在线视频 URL | 改用 `faster-whisper`（实时流式） |
-| 非日语语音（英语、韩语等） | 改用 `faster-whisper` + 字幕翻译 |
-| 需要「日文原文 + 中文」双语对照 | 主字幕用 ChickenRice 出中文，副字幕另挂日文字幕 |
-| 只有集成显卡 / 显存 < 4 GB | 用 CPU 版引擎，或在设置里把计算精度改为 `int8_float16` |
-
-### 5.2 输入与输出格式
-
-#### 输入
-
-| 项 | 支持情况 |
-|---|---|
-| 载体 | **本地文件路径**（拖入、打开文件、播放列表均可）。在线 URL 会被拒绝并提示改用实时引擎 |
-| 容器 | `mp4` / `mkv` / `mov` / `avi` / `ts` / `m2ts` / `webm` / `flv` / `wmv` 等（由内置 FFmpeg 决定） |
-| 音频编码 | AAC / AC3 / EAC3 / DTS / Opus / MP3 / FLAC / PCM 等，采样率与声道数不限（引擎内部按 Whisper 要求重采样，无需手动转码） |
-| 纯音频 | `mp3` / `wav` / `flac` / `m4a` / `aac` / `ogg` 可直接当媒体打开并生成字幕 |
-| 语音语言 | **日语**效果最佳（模型为日→中微调）；`任务` 改成 `transcribe` 并换用转录模型才输出日文原文 |
-| 视频规格 | 分辨率/帧率不限；4K 也能处理，但解码与推理更吃资源 |
-
-#### 输出
-
-| 项 | 说明 |
-|---|---|
-| 播放器字幕轨 | 简体中文文本字幕，作为**主字幕**挂在当前播放项上；可与副字幕叠加显示 |
-| 时间轴 | 与音频对齐（`mm:ss.cc --> mm:ss.cc`），处理结束后用上游合并/去重/校正后的最终结果替换预览 |
-| 字幕导出 | 字幕菜单 → `字幕导出`，可存为 SRT（默认 UTF-8，可勾选 `导出带 BOM 的 UTF-8`） |
-| 中间产物 | 运行期在系统临时目录生成 `GUID` 命名的输出文件夹（内含 SRT），**结束或取消后自动清理** |
-| 实时通道 | 引擎以 `--log_level DEBUG` 逐条输出 `[00:12.34 --> 00:15.67] 中文文本`，播放器解析后按进度释放（这也是「边处理边显示」的数据来源） |
-
-### 5.3 工作原理
-
-```
-播放开始（不阻塞播放，后台启动一次引擎进程）
-   │
-   ├─ 引擎逐段输出 DEBUG 行 ──► 解析 ──► 按「播放进度 + 提前量」释放 ──► 挂到字幕轨
-   ├─ 增量读取 SRT 文件（若引擎边写边落盘）──────────────────────────┘
-   │
-   └─ 进程结束 ──► 读取最终 SRT（合并 / 去重 / 校正时间轴）
-                 ──► 原子替换预览字幕，并重新对齐当前播放位置
-```
-
-三点关键设计：
-
-1. **整文件处理，不切块**：ChickenRice 是离线批处理程序（自带 VAD 切分与字幕合并），一次加载模型处理整个文件。相比「按音频块反复调起进程」，不会反复加载 3 GB 模型。
-2. **渐进式释放**：`ChickenRiceProgressiveBuffer` 按时间戳排序缓存结果，只有当播放进度进入「当前位置 + 提前量」窗口时才释放，保证字幕始终有序，拖动进度条也不会乱序。
-3. **最终结果覆盖预览**：预览字幕用于「先看着」，引擎退出后用权威 SRT 整体替换，避免重复条目与微小时间偏差。
-
-### 5.4 一次性准备（首次使用）
-
-> 引擎与模型**不随发布包提供**（体积与授权原因），需要手动放置一次。放好后长期有效。
-
-**第 1 步：下载 ChickenRice 引擎（翻译版）**
-
-到 [TransWithAI Release 页](https://github.com/TransWithAI/Faster-Whisper-TransWithAI-ChickenRice/releases) 下载与你的显卡匹配的 **`-translate` 翻译版**（文件名通常含 `translate`）。
-
-> 也可以在播放器里直接打开该页面：`Ctrl+,` → 字幕 → 语音识别 → 选中 `ChickenRice (JA > ZH, whole file)` 后，引擎选择框右侧会出现与 `faster-whisper` 同款的 **`下载引擎`** 按钮，点击即跳转；按钮图标按 `Whisper\ChickenRice\infer.exe` 是否存在显示「已下载 / 未下载」。
-
-- RTX 50 系 → CUDA 12.8 版
-- 其他 NVIDIA 显卡 → 对应 CUDA 版本
-- 无 N 卡 → CPU 版
-
-解压后应包含：`infer.exe`、`_internal\`、VAD 模型（`whisper_vad.onnx`）、`generation_config.json5`、`locales\`。
-
-**第 2 步：放到约定位置**
-
-把上述文件整体放到播放器目录下的：
-
-```
-<播放器目录>\Whisper\ChickenRice\
-    ├─ infer.exe
-    ├─ _internal\
-    ├─ generation_config.json5
-    ├─ locales\
-    └─ models\
-```
-
-**第 3 步：准备模型（约 3.09 GB）**
-
-- 若下载的是**翻译版（内置模型）**：跳过此步；
-- 若是**无主模型版**：另下载 CTranslate2 模型 `chickenrice0721/whisper-large-v2-translate-zh-v0.2-st-ct2`（7 个文件，约 3.09 GB），把文件**平铺**放进 `models\`（不要多套一层目录）。
-
-国内下载可用镜像：
-
-```bat
-set HF_ENDPOINT=https://hf-mirror.com
-hf download chickenrice0721/whisper-large-v2-translate-zh-v0.2-st-ct2 --local-dir models
-```
-
-**第 4 步：确认目录结构**
-
-```
-Whisper\ChickenRice\models\
-    ├─ config.json
-    ├─ model.bin
-    ├─ vocabulary.json
-    ├─ tokenizer.json
-    └─ ...
-```
-
-### 5.5 操作步骤
-
-1. **打开设置**：`Ctrl+,`（或右下角齿轮）。
-2. 左侧进入 **字幕 → 语音识别**。
-3. 顶部 **`Whisper 引擎`** 选择 **`ChickenRice (JA > ZH, whole file)`**。
-4. 切到下方的 **`ChickenRice (JA > ZH)`** 页签，逐项确认：
-
-   | 设置项（界面中文） | 建议值 | 说明 |
-   |---|---|---|
-   | `引擎路径` | 默认 `Whisper\ChickenRice\infer.exe` | 放在别处时打开 `手动指定引擎` 再填绝对路径 |
-   | `模型目录` | `models` | 相对引擎目录；也可填绝对路径 |
-   | `设备` | `cuda` | 无 N 卡改 `cpu` |
-   | `计算精度` | `auto` | 4 GB 显存建议 `int8_float16` |
-   | `任务` | `translate` | 日→中必须用 `translate`；改 `transcribe` 需换转录模型 |
-   | `渐进式字幕` | 开（默认） | 关闭则等整份 SRT 完成后一次性显示 |
-   | `进度提前量（秒）` | `30` | 允许字幕超前播放位置多少秒释放 |
-   | `超时（分钟）` | `60` | 超时后任务中止并提示 |
-   | `附加参数` | 留空 | 原样追加给引擎，位置参数（媒体路径）始终排在最后 |
-
-5. 点 **`检查引擎`**，确认引擎文件、模型、生成配置与 VAD 文件齐全（缺什么会直接提示）。
-6. **关闭自动翻译**：`字幕 → 自动翻译` 取消勾选（或 `Ctrl+,` → 字幕 → 翻译 中关闭）。**这一步必须做**，否则中文会被再翻译一次。
-7. **确认是本地文件**（不是 URL），然后开始播放。
-8. 打开字幕菜单二选一：
-   - 点底栏 **CC 按钮（`主字幕`）** → 勾选 **`语音识别 (...)`**；
-   - 或右键 → `字幕` → `语音识别 (...)`。
-9. 观察画面：已生成的字幕会**立刻出现**，其余随播放进度陆续出现。
-10. **需要文件时再导出**：右键 → `字幕` → `字幕导出`，保存为 SRT。
-
-> 想中途停止？再次点开字幕菜单，取消勾选 `语音识别 (...)` 即可；后台进程会被终止、临时目录被清理，已显示的字幕保留。
-
-### 5.6 参数说明
-
-| 参数 | 默认 | 取值 / 影响 |
-|---|---|---|
-| `设备` | `cuda` | `cpu` 兼容性最好但慢数倍；`cuda` 需要 NVIDIA 驱动与 CUDA 运行库 |
-| `计算精度` | `auto` | `int8_float16` 省显存（约 2-3 GB 可跑）；`float16` 更准更吃显存；`int8` 更快略降质 |
-| `任务` | `translate` | `translate` = 日语语音直接出中文；`transcribe` = 输出原文（需配转录模型） |
-| `模型目录` | `models` | 必须是含 `model.bin` 与 `config.json` 的目录 |
-| `渐进式字幕` | 开 | 关 = 等整份完成再显示（旧行为） |
-| `进度提前量（秒）` | `30` | 越大越「提前」出字幕，但跳转回退时可能短暂看到后文 |
-| `超时（分钟）` | `60` | 长片建议调大（如 180） |
-| `附加参数` | 空 | 例如 `--beam_size 5`；**不要**覆盖 `--log_level`，否则会失去渐进式能力 |
-
-### 5.7 注意事项
-
-1. **必须关闭自动翻译**。ChickenRice 输出的已经是中文；开着自动翻译会把中文再翻成目标语言，出现「中文被翻成英文/日文」的怪现象。
-2. **只支持本地文件**。直播、`http(s)`/`m3u8` 在线地址会被拒绝并提示，此时请改用 `faster-whisper`。
-3. **首次启动较慢**。第一次推理要加载约 3 GB 模型，视磁盘与显存可能需要十几秒到一分钟；期间播放不受影响，只是字幕出现得晚一些。
-4. **渐进式依赖引擎日志**。若引擎版本不输出 DEBUG 段日志、或你用 `附加参数` 覆盖了 `--log_level`，会退化为「处理结束后一次性显示」——仍能出字幕，只是没有「边看边出」。
-5. **中途跳转**。跳转后字幕按时间戳匹配，不会错位；但若跳到尚未处理到的位置，需要等后台追上。
-6. **显卡与显存**。显存不足会直接报引擎错误：把 `计算精度` 改为 `int8_float16`，或把 `设备` 改为 `cpu`。
-7. **磁盘空间**。模型约 3.09 GB，运行期临时目录还会短暂占用与输出 SRT 相当的体积。
-8. **单文件串行**。同一时刻只处理一个文件的字幕任务；切歌/换片时会自动取消上一个任务。
-9. **不要移动引擎目录**。移动后请同步更新 `引擎路径`（或用 `手动指定引擎` 填新路径），否则 `检查引擎` 会失败。
-10. **授权**。ChickenRice 引擎与模型遵循其上游许可（见 [TransWithAI 仓库](https://github.com/TransWithAI/Faster-Whisper-TransWithAI-ChickenRice)），商用前请自行确认。
-
-### 5.8 故障排查
-
-| 现象 | 原因 | 处理 |
-|---|---|---|
-| 点 `检查引擎` 报缺少文件 | 引擎/模型/VAD 未放齐 | 对照 5.4 的目录结构补齐；确认 `models\` 里是文件而不是又一层文件夹 |
-| 提示「无法处理在线流」 | 打开的是 URL | 改成本地文件，或切换到 `faster-whisper` |
-| 字幕一直是英文/日文 | 自动翻译仍开着，或 `任务` 不是 `translate` | 关闭 `自动翻译`；把 `任务` 改回 `translate` |
-| 有进度但没有字幕 | 引擎未输出 DEBUG 行（日志被覆盖） | 清空 `附加参数`；或关闭再打开 `渐进式字幕` |
-| 报 CUDA / 显存错误 | 驱动或 CUDA 版本不匹配、显存不足 | 换对应 CUDA 版本的引擎；精度改 `int8_float16`；或 `设备=cpu` |
-| 进程超时 | 片长超过 `超时（分钟）` | 调大超时后重试 |
-| 中文夹杂日文汉字 | 模型输出特性 | 属模型能力边界；可改用 `faster-whisper` + 翻译引擎对比 |
-| 字幕重复出现两遍 | 预览与最终 SRT 交替显示 | 正常现象，处理结束后会自动去重替换；若持续存在请反馈 |
-
----
-
-## 六、其他常用功能
-
-| 操作 | 入口 |
-|---|---|
-| 打开文件 / 粘贴网址 | 右键菜单；`Ctrl+O` |
-| 主 / 副字幕切换 | 底栏两个 **CC** 按钮（`主字幕` / `副字幕`） |
-| 音轨 / 视频轨切换 | 底栏音符按钮（`音频流`）、摄像机按钮（`视频流`） |
-| 字幕位置与大小 | `Ctrl+,` → 字幕 → 位置 / 大小 |
-| 双字幕分隔线、防剧透遮罩 | `Ctrl+,` → 字幕 |
-| 字幕侧栏（原文/译文对照列表） | 底栏侧栏按钮（`显示 / 隐藏字幕侧栏`） |
-| 点词查义 | 点击字幕中的单词弹出释义；对接方式见 字幕 → 取词动作 |
-| 字幕导出 / 下载 | 右键 → `字幕` → `字幕导出` / `字幕下载` |
-| 快捷键一览 | 右键 → `快捷键说明` |
-| 显示调试信息（帧率、丢帧等） | 右键 → `显示调试信息` |
-| 检查软件更新 | `Ctrl+,` → 关于 → `检查更新` |
-
-### 检查更新（0.3.5 新增）
-
-入口在 `Ctrl+,` → **关于**，与版本号显示在同一区域。当前版本与「关于」页共用 `App.Version`（0.3.5），依据
-`https://api.github.com/repos/skychenchang/LLPlayer-ChickenRice/releases/latest` 列出的**最新正式发布版本**比较，
-结果直接显示在关于页，四种状态清晰可区分：
-
-| 状态 | 页面显示 |
-|---|---|
-| 发现新版本 | `当前版本：0.3.5 \| 最新版本：x.y.z` + `发现新版本，可打开下载页获取。`，并出现 **`打开下载页`** 按钮 |
-| 无更新 | `当前版本：… \| 最新版本：…` + `当前已是最新版本。` |
-| 暂无已发布版本 | `当前版本：…` + `暂无已发布版本。` |
-| 检查失败 | `当前版本：…` + `检查更新失败，请检查网络后重试。` |
-
-`打开下载页` 始终指向 `https://github.com/skychenchang/LLPlayer-ChickenRice/releases`。请求异步执行、12 秒超时、
-带 `User-Agent`，检查期间按钮禁用，关闭页面自动取消；不影响播放状态与配置。
-
----
-
-## 七、界面语言
-
-- 默认语言：**中文**。
-- 切换位置：`Ctrl+,` → **播放器 → 界面 → 界面语言**，可选 `English` / `中文`。
-- **选中即生效并立即保存**（写入 `LLPlayer.Config.json` 的 `MenuUILanguage`），不需要点「保存并关闭」。
-- 右键菜单中**不再有**语言子菜单，避免与设置项重复。
-- 切换只影响界面文案，不影响字幕、翻译、快捷键等其他配置。
-
----
-
-## 八、从源码构建
-
-环境：.NET SDK 10 + Windows。
+环境：Windows + .NET SDK 10。
 
 ```bash
 git clone https://github.com/skychenchang/LLPlayer-ChickenRice.git
@@ -344,12 +81,9 @@ cd LLPlayer-ChickenRice
 dotnet publish LLPlayer/LLPlayer.csproj -c Release -o ./publish \
   -p:SourceRevisionId=local-build
 
-# FFmpeg 运行库需要随包拷贝
+# FFmpeg 运行库需随包拷贝
 cp -r FFmpeg ./publish/FFmpeg
 ```
-
-> **建议带 `-p:SourceRevisionId=...`**：程序启动时从 `ProductVersion` 读取版本，发布版形如 `0.3.5+chickenrice-integration`。
-> 本地不带该参数仍可启动（0.3.5 已加入容错），只是「关于」页的提交哈希为空。参数值可任意（如 `local-build`）。
 
 运行测试：
 
@@ -357,60 +91,240 @@ cp -r FFmpeg ./publish/FFmpeg
 dotnet test FlyleafLibTests/FlyleafLibTests.csproj -c Release
 ```
 
+> `-p:SourceRevisionId=...` 会写入 `ProductVersion`（形如 `0.3.9+local-build`）。不带也能启动，只是关于页的提交哈希为空。
+
 ---
 
-## 九、目录结构
+## 快速上手
+
+1. **打开视频**：拖入窗口，或 `Ctrl+O`；也可粘贴 URL 播放在线视频。
+2. **要中文字幕**：设置 → 字幕 → 语音识别，引擎选 `ChickenRice (JA -> ZH, whole file)`，按提示下载引擎后开始播放。
+3. **开字幕轨**：点底栏 CC 按钮 → 勾选「语音识别」，或右键 → 字幕 → 语音识别。
+4. **导出**：右键 → 字幕 → 字幕导出，保存为 SRT。
+
+使用示例：
+
+- 日语剧集：打开本地 `mp4` → ChickenRice 出中文字幕 → 边看边出 → 看完导出 SRT 存档。
+- 没有字幕的旧片：不配置 ChickenRice，先靠 SubtitleCat 自动搜索；未命中再回退到 ASR。
+- 只想看一段：播放中随时右键 → 字幕 → 从当前位置重新识别，避免整片重跑。
+
+---
+
+## ChickenRice 日译中
+
+### 首次准备：一键安装引擎
+
+打开设置 → 字幕 → 语音识别 → 选中 `ChickenRice (JA -> ZH, whole file)` → 点「下载引擎」。
+
+播放器会先检测本机：操作系统与架构、内存、目标磁盘空间、显卡型号、显存、驱动版本、CUDA 能力，然后给出一个推荐安装包并说明理由。规则与官方发布页一致：
+
+| 硬件 | 推荐包 |
+|---|---|
+| GTX 10 / 16 系 | `cu118` |
+| RTX 20 / 30 系 | `cu122`（驱动较旧时回退 `cu118`） |
+| RTX 40 系 | `cu128`（驱动 ≥ 570）或 `cu122` |
+| RTX 50 系 | 仅 `cu128`，且驱动必须 ≥ 570 |
+| RX 5000 / 6000 / 7000 / 9000 | `gfx101x_dgpu` / `gfx103x_dgpu` / `gfx110x_all` / `gfx120x_all` |
+| 核显 gfx115x、无独显、显存 < 4 GB | CPU 模式（`cu118` 包 + `device=cpu`） |
+
+安装过程：读取官方 `.manifest` → 分卷下载（支持断点续传）→ SHA-256 整包校验 → 后台解压 → 原子替换到 `Whisper\ChickenRice` → 写入设备与精度配置。下载包约 4.9–6.0 GB（按运行时不同），装完约 8 GB。
+
+异常都有明确提示，不会卡住：无法连接 GitHub、磁盘空间不足、找不到对应包、分片不完整、校验失败、包损坏、引擎目录被占用。也可以手动改选其他运行时，或直接打开发布页下载。
+
+> 也可以完全手动安装：下载对应 `-translate` 包，解压到 `Whisper\ChickenRice`，确保 `infer.exe`、`models\`、`generation_config.json5` 就位，再点「检查引擎」。
+
+### 设置项
+
+| 设置项 | 默认 | 说明 |
+|---|---|---|
+| 设备 | `cuda` | 无独显改 `cpu`；AMD 也填 `cuda`（CTranslate2 HIP 约定） |
+| 计算精度 | `auto` | ≥6 GB 显存保持 `auto`，由引擎按设备选最优（Ampere 上为 bf16）；4–5.9 GB 用 `int8_float16` |
+| 任务 | `translate` | 日译中必须是 `translate`；`transcribe` 需换转录模型 |
+| 模型目录 | `models` | 相对引擎目录，也可填绝对路径 |
+| 渐进式字幕 | 开 | 关＝等整份 SRT 完成后一次性显示 |
+| 进度提前量（秒） | `30` | 字幕最多超前播放位置多少秒释放 |
+| 超时（分钟） | `60` | 长片建议调大 |
+| 附加参数 | 空 | 原样追加给引擎；媒体路径始终排在最后 |
+
+### 工作原理
+
+```
+播放开始（后台启动一次引擎进程，不阻塞播放）
+   │
+   ├─ 引擎逐段输出 DEBUG 行 ──► 解析 ──► 按「播放进度 + 提前量」释放 ──► 挂到字幕轨
+   │
+   └─ 进程结束 ──► 读取最终 SRT（合并 / 去重 / 校正时间轴）
+                 ──► 整体替换预览字幕，并重新对齐当前播放位置
+```
+
+- **整文件处理**：ChickenRice 自带 VAD 与字幕合并，一次加载模型处理整个文件，不反复加载 3 GB 模型。
+- **渐进式释放**：按时间戳排序缓存，只有播放进入释放窗口才显示，拖动进度条不会乱序。
+- **最终结果覆盖**：预览只用于「先看着」，引擎退出后用权威 SRT 替换。
+
+### 注意事项
+
+1. **必须关闭自动翻译**：ChickenRice 输出的已经是中文，开着自动翻译会被再翻一次。
+2. **只支持本地文件**：直播、`http(s)`、`m3u8` 会被拒绝，实时场景请用 `faster-whisper`。
+3. **首次较慢**：首次推理要加载约 3 GB 模型，视磁盘与显存需十几秒到一分钟；播放不受影响。
+4. **网络盘会拖慢**：从 SMB/网络共享直接识别时，读取带宽常是瓶颈，拷到本地盘明显更快。
+5. **显存不足**：降到 `int8_float16` 或改 `device=cpu`；显存低于 4 GB 建议直接用 CPU。
+6. **单文件串行**：同一时刻只处理一个文件，换片会自动取消上一个任务。
+7. **授权**：引擎与模型遵循其上游许可，商用前请自行确认。
+
+### 排查
+
+| 现象 | 处理 |
+|---|---|
+| 检查引擎报缺文件 | 对照目录结构确认 `infer.exe`、`models\`、VAD 与 `generation_config.json5` 齐全 |
+| 提示无法处理在线流 | 改用本地文件，或切换 `faster-whisper` |
+| 字幕仍是英文/日文 | 关闭自动翻译，确认任务是 `translate` |
+| 有进度但没字幕 | 清空附加参数；确认引擎版本会输出 DEBUG 段日志 |
+| CUDA / 显存报错 | 换匹配的 CUDA 包；精度改 `int8_float16`；或 `device=cpu` |
+| 安装最后一步失败 | 引擎目录被占用，停止识别后重试 |
+
+---
+
+## 在线字幕（SubtitleCat）
+
+播放本地文件时，内嵌/外挂/本地字幕未命中后，会到 [SubtitleCat](https://www.subtitlecat.com/) 按片名搜索简体中文字幕；命中即下载挂载，未找到、超时或被限流时**静默回退**。
+
+- **入口**：设置 → 字幕 → 在线字幕（SubtitleCat），可开关、设超时与候选数；右键 → 字幕 → `SubtitleCat 搜索`。
+- **策略**：请求串行、最小间隔 2 秒、单次预算 10 秒；连续失败全局冷却 10 分钟；命中缓存 6 小时，未命中 10 分钟。
+- **后处理**：繁转简、时间轴规范化、去水印广告行、编码统一 UTF-8。
+- **备选**：最多 4 条中文候选挂到「字幕 → 外部」，最优在首位。
+- **状态**：字幕菜单顶部显示搜索中/已加载/未找到/站点超时/冷却中，并提供「重试在线字幕」。
+- **手动**：设置 → 字幕 → 字幕下载，可切换 `OpenSubtitles` / `SubtitleCat` 来源。
+
+> 站点无官方 API 且有 Cloudflare 限流，自动搜索属「尽力而为」。
+
+---
+
+## 其他功能
+
+| 操作 | 入口 |
+|---|---|
+| 主 / 副字幕切换 | 底栏两个 CC 按钮 |
+| 音轨 / 视频轨切换 | 底栏音频流、视频流按钮 |
+| 字幕位置、大小、双字幕分隔线 | 设置 → 字幕 |
+| 字幕侧栏（原文/译文对照） | 底栏侧栏按钮 |
+| 点词查义 | 点击字幕单词；取词方式见设置 → 字幕 |
+| 字幕导出 / 下载 | 右键 → 字幕 |
+| 录制 | 视频菜单 → 录制（开始/停止） |
+| 显示调试信息 | 右键 → 显示调试信息 |
+| 检查更新 | 设置 → 关于 → 检查更新 |
+| 快捷键一览 | 右键 → 快捷键说明 |
+
+**界面语言**：默认中文，设置 → 播放器 → 界面 → 界面语言 可切 `English` / `中文`，选中即生效并写入 `LLPlayer.Config.json`。
+
+**常用快捷键**：
+
+| 操作 | 按键 |
+|---|---|
+| 打开文件 | `Ctrl+O` |
+| 打开设置 | `Ctrl+,` |
+
+其余按键见 右键 → 快捷键说明。
+
+**字幕活动状态**：识别期间画面左下显示「字幕识别中… N%」，完成后「字幕已就绪」，失败显示「字幕生成失败（点击重试）」。
+
+---
+
+## 主要配置
+
+程序目录下的三个 JSON 文件，首次运行时自动生成：
+
+| 文件 | 内容 |
+|---|---|
+| `LLPlayer.Config.json` | 界面语言等应用级设置（`MenuUILanguage`） |
+| `LLPlayer.PlayerConfig.json` | 播放器、字幕、翻译、ASR 配置；ChickenRice 在 `Subtitles.ChickenRiceConfig` |
+| `LLPlayer.Engine.json` | 播放引擎配置 |
+
+`ChickenRiceConfig` 常用键：
+
+| 键 | 默认 | 说明 |
+|---|---|---|
+| `Device` | `cuda` | `cuda` / `cpu` |
+| `ComputeType` | `auto` | `auto` / `int8_float16` / `float16` / `int8` |
+| `Task` | `translate` | `translate` / `transcribe` |
+| `ModelDirectory` | `models` | 相对引擎目录或绝对路径 |
+| `ProgressiveEnabled` | `true` | 渐进式字幕开关 |
+| `ProgressiveLeadSeconds` | `30` | 释放提前量 |
+| `TimeoutMinutes` | `60` | 单文件超时 |
+| `ExtraArguments` | 空 | 追加给引擎的参数 |
+| `UseManualEngine` / `ManualEnginePath` | 关 / 空 | 手动指定引擎路径 |
+| `InstalledPackageId` | — | 上次自动安装的包标识（如 `cu122`） |
+
+---
+
+## 常见问题
+
+**Q：需要联网吗？**
+ChickenRice 识别不需要。下载引擎、在线字幕、在线视频与在线翻译需要网络。
+
+**Q：能做直播实时字幕吗？**
+不能，ChickenRice 是整文件离线处理。实时场景用 `faster-whisper`。
+
+**Q：任务管理器里 `infer.exe` 显示 0% GPU？**
+CUDA 计算常不归入任务管理器的 3D/Video 引擎统计，且读文件时 GPU 会空转。用 `nvidia-smi` 看进程表即可确认。
+
+**Q：显存只有 4 GB 能用吗？**
+能，安装器会按低显存档写入 `int8_float16`；更稳妥是 CPU 模式。
+
+**Q：能日中对照吗？**
+可以。主字幕用 ChickenRice 出中文，副字幕另挂日文字幕。
+
+**Q：处理到一半关了播放器？**
+任务随进程结束，临时文件清理；下次播放重新处理。
+
+**Q：为什么关于页仓库地址是 skychenchang/LLPlayer-ChickenRice？**
+本项目是 LLPlayer 的衍生版，代码与反馈都在本仓库。
+
+---
+
+## 版本变化
+
+**0.3.9**（相对 0.3.5）
+
+- 新增：ChickenRice 引擎一键安装（硬件检测 → 推荐 → 分卷断点续传 → SHA-256 → 解压 → 原子替换）
+- 新增：字幕活动状态 OSD（识别进度、失败提示与重试）
+- 新增：字幕菜单「从当前位置重新识别」「重试」
+- 新增：文件名推断源语言；设置页「模型状态」（Whisper 模型 / ChickenRice 引擎 / 翻译目标）
+- 新增：视频菜单「录制（开始/停止）」
+- 在线字幕：多候选挂载、繁转简、时间轴规范化、去水印、状态行、重试、手动下载器双来源
+- 修复：对话框窗口样式导致的 XAML 崩溃、ViewModel 未注入、进度条只读绑定、分卷流回跳读取、跨卷暂存
+- 调整：GPU 计算精度默认交给引擎自选（≥6 GB），仅低显存档显式 `int8_float16`
+
+**0.3.5**：检查更新、ChickenRice 下载引擎入口、稳定性优化。
+
+---
+
+## 目录结构
 
 ```
 LLPlayer-ChickenRice/
-├─ LLPlayer/                 # 播放器主程序（WPF）
-│  ├─ Controls/Settings/     # 全部设置页
-│  ├─ Services/              # 配置、动作、界面本地化
-│  └─ ViewModels/ Views/     # MVVM 层
-├─ FlyleafLib/               # 播放内核（含 ChickenRice 集成与字幕引擎）
-│  └─ MediaPlayer/
-│     ├─ ChickenRiceASRService.cs        # 整文件调用 + DEBUG 行/SRT 双通道解析
-│     └─ ChickenRiceProgressiveBuffer.cs # 按播放进度释放字幕
-├─ FlyleafLibTests/          # 单元与集成测试
-├─ Plugins/YoutubeDL/        # 在线视频插件
-├─ FFmpeg/                   # FFmpeg 7 个运行库
-├─ Whisper/ChickenRice/      # 【需自行放置】ChickenRice 引擎与模型
+├─ LLPlayer/                       # 播放器主程序（WPF）
+│  ├─ Controls/Settings/           # 设置页
+│  ├─ Services/                    # 配置、动作、在线字幕、引擎安装、界面本地化
+│  └─ ViewModels/ Views/           # MVVM 层（含 ChickenRice 安装对话框）
+├─ FlyleafLib/
+│  ├─ MediaPlayer/                 # ASR 服务、渐进缓冲、字幕
+│  ├─ Online/                      # SubtitleCat 客户端、解析、缓存
+│  └─ ChickenRice/                 # 安装包规则、清单解析
+├─ FlyleafLibTests/                # 单元与集成测试
+├─ Plugins/YoutubeDL/              # 在线视频插件
+├─ FFmpeg/                         # FFmpeg 运行库
+├─ Whisper/ChickenRice/            # 【自动安装】引擎与模型
 └─ LLPlayer.slnx
 ```
 
 ---
 
-## 十、常见问题
+## 致谢与许可
 
-**Q：需要联网吗？**
-运行 ChickenRice 不需要。只有在线视频（yt-dlp）、在线翻译引擎、下载模型时才需要网络。
-
-**Q：能用来给直播做实时字幕吗？**
-不能。ChickenRice 是整文件离线处理。实时场景请用 `faster-whisper`。
-
-**Q：字幕能导出成 SRT 给别人用吗？**
-可以。右键 → `字幕` → `字幕导出`，或等处理完成后在导出对话框选择 UTF-8（可按需带 BOM）。
-
-**Q：能同时显示日中对照吗？**
-可以。主字幕用 ChickenRice 出中文；副字幕另挂一份日文字幕（或用 `faster-whisper` 生成日文）。两份字幕可在 字幕 → 位置 / 大小 里分别定位。
-
-**Q：视频很长，处理到一半我关了播放器怎么办？**
-任务会随进程结束而终止，临时文件自动清理；下次播放会重新处理。
-
-**Q：界面变成英文了怎么改回中文？**
-`Ctrl+,` → 播放器 → 界面 → 界面语言 → `中文`。
-
-**Q：为什么关于页显示的仓库地址是 skychenchang/LLPlayer-ChickenRice？**
-本项目是上游 LLPlayer 的衍生版本，代码与问题反馈都在本仓库；上游 wiki 链接仍指向原项目以保证文档可用。
-
----
-
-## 十一、致谢与许可
-
-本项目的界面、播放与字幕框架来自 [umlx5h/LLPlayer](https://github.com/umlx5h/LLPlayer)；日译中能力来自
+界面、播放与字幕框架来自 [umlx5h/LLPlayer](https://github.com/umlx5h/LLPlayer)；日译中能力来自
 [TransWithAI/Faster-Whisper-TransWithAI-ChickenRice](https://github.com/TransWithAI/Faster-Whisper-TransWithAI-ChickenRice)；
 播放内核为 [SuRGeoNix/Flyleaf](https://github.com/SuRGeoNix/Flyleaf)。
 
-其他依赖与致谢详见 [README.en.md](./README.en.md) 的 Special Thanks 一节。
+其他依赖与致谢见 [README.en.md](./README.en.md)。
 
 许可证：[GPL-3.0](./LICENSE)。使用 ChickenRice 引擎与模型时，请一并遵守其上游许可。

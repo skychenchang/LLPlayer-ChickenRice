@@ -162,6 +162,16 @@ public class MainWindowVM : Bindable
                 name = FL.Player.Playlist.Selected.Title;
             }
             Title = $"{name} - {App.Name}";
+
+            if (!FL.PlayerConfig.Subtitles.WhisperConfig.LanguageDetection &&
+                FL.PlayerConfig.Subtitles.WhisperConfig.Language == "en")
+            {
+                string guess = SourceLanguageGuesser.Guess(args.Url);
+                if (guess.Length > 0)
+                    FL.PlayerConfig.Subtitles.WhisperConfig.Language = guess;
+            }
+
+
             TaskBarProgressValue = 0;
             TaskBarProgressState = TaskbarItemProgressState.Normal;
         };

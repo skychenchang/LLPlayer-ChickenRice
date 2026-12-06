@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.Text.Json.Serialization;
 
@@ -26,6 +26,9 @@ public class ChickenRiceConfig : NotifyPropertyChanged
     public static string DefaultGenerationConfigPath { get; } = Path.Combine(DefaultEngineDirectory, "generation_config.json5");
 
     /// <summary>Use <see cref="ManualEnginePath"/> instead of the bundled engine.</summary>
+    /// <summary>Package id of the last auto-installed engine (e.g. "cu122"), empty when unknown.</summary>
+    public string InstalledPackageId { get; set => Set(ref field, value); } = "";
+
     public bool UseManualEngine { get; set => Set(ref field, value); }
 
     /// <summary>Absolute path to infer.exe (or a .bat / .cmd launcher).</summary>

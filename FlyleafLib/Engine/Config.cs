@@ -1231,7 +1231,7 @@ public class Config : NotifyPropertyChanged
         /// Whether to use online search plugins (see also <see cref="SearchOnlineOnInputType"/>)
         /// </summary>
         public bool             SearchOnline        { get => _SearchOnline; set { Set(ref _SearchOnline, value); if (player != null && player.Video.isOpened) Task.Run(() => { if (player != null && player.Video.isOpened) player.decoder.SearchOnlineSubtitles(); }); } }
-        bool _SearchOnline = false;
+        bool _SearchOnline = true;
 
         /// <summary>
         /// Allowed input types to be searched online for subtitles (empty list allows all types)
@@ -1271,6 +1271,11 @@ public class Config : NotifyPropertyChanged
         /// ASR ChickenRice (Japanese -> Chinese, whole file) config
         /// </summary>
         public ChickenRiceConfig ChickenRiceConfig { get; set => Set(ref field, value); } = new();
+
+        /// <summary>
+        /// Online subtitle search (SubtitleCat) config
+        /// </summary>
+        public SubtitleCatConfig SubtitleCatConfig { get; set => Set(ref field, value); } = new();
 
         /// <summary>
         /// Chunk size (MB) when processing ASR with audio stream

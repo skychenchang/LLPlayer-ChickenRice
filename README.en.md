@@ -1,339 +1,349 @@
+# LLPlayer-ChickenRice 0.3.9
+
 <p align="center"><img height="96" src="./LLPlayer.png"></p>
 
-<h1 align="center">LLPlayer</h1>
-
-<h3 align="center">The media player for language learning.</h3>
-
-<p align="center">A video player focused on subtitle-related features such as dual subtitles, AI-generated subtitles, real-time translation, word lookup, and more!</p>
-
 <p align="center">
-<a href="https://llplayer.com">Website</a> ·
-<a href="https://github.com/skychenchang/LLPlayer-ChickenRice/releases">Releases</a>
+  <img src="https://img.shields.io/badge/platform-Windows%2010%2F11-0078D6?logo=windows&logoColor=white" alt="Windows">
+  <img src="https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white" alt=".NET">
+  <img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License">
 </p>
+
+**Open a Japanese video, read Chinese subtitles.** Built on [LLPlayer](https://github.com/umlx5h/LLPlayer) with the [TransWithAI ChickenRice](https://github.com/TransWithAI/Faster-Whisper-TransWithAI-ChickenRice) Japanese-to-Chinese engine. The UI is fully localized in Chinese.
+
+[Releases](https://github.com/skychenchang/LLPlayer-ChickenRice/releases) · [简体中文](./README.md) · [ChickenRice guide](#chickenrice-ja--zh)
+
+![Main window](./LLPlayer-screenshot.jpg)
 
 ---
 
-## 🎬 Demo
+## Why this one
 
-https://github.com/user-attachments/assets/05a7b451-ee3b-489f-aac9-f1670ed76e71
+**Japanese speech to Chinese text in one step**
+ChickenRice is a fine-tuned Whisper large-v2 model that maps Japanese audio straight to Chinese text — no "ASR first, machine translation second" pipeline.
 
-[TED Talk - The mind behind Linux](https://www.ted.com/talks/linus_torvalds_the_mind_behind_linux)
+**Fully offline**
+Recognition and translation run on your machine. No uploads, no online translation quota, no cost.
 
-## ✨ Features
+**Subtitles appear while you watch**
+No need to wait for the whole file. Segments already produced show up immediately; the rest follows playback. Progress is shown on screen.
 
-LLPlayer has many features for language learning that are not available in normal video players.
+**A fallback when no subtitles exist**
+If embedded, sidecar and local subtitles all miss, the player searches SubtitleCat for Chinese subtitles automatically and silently falls back when it fails.
 
-- **Dual Subtitles:** Two subtitles can be displayed simultaneously. Both text subtitles and bitmap subtitles are supported.
-- **AI-generated subtitles (ASR):** Real-time automatic subtitle generation from any video and audio, powered by [OpenAI Whisper](https://github.com/openai/whisper). two engines [whisper.cpp](https://github.com/ggerganov/whisper.cpp) and [faster-whisper](https://github.com/SYSTRAN/faster-whisper) are supported.
-- **Real-time Translation:** Supports [many translation engines](https://github.com/umlx5h/LLPlayer/wiki/Translation-Engine), such as Google, DeepL, Ollama, LM Studio, OpenAI.
-- **Context-aware Translation:** Highly accurate translation by recognizing the context of subtitles using LLM.
-- **Real-time OCR subtitles:** Can convert bitmap subtitles to text subtitles in real time, powered by [Tesseract OCR](https://github.com/tesseract-ocr/tesseract) and Microsoft OCR.
-- **Subtitles Sidebar:** Both text and bitmap are supported. Seek and word lookup available. Also supports incremental subtitle search.
-- **Instant word lookup:** Word lookup and browser searches can be performed on subtitle text.
-- **Customizable Browser Search:** Browser searches can be performed from the context menu of a word, and the search site can be completely customized.
-- **Plays online videos:** With [yt-dlp](https://github.com/yt-dlp/yt-dlp) integration, any online video can be played back in real time, with AI subtitle generation, word lookups!
-- **Flexible Subtitles Size/Placement Settings:** The size and position of the dual subtitles can be adjusted very flexibly.
-- **Subtitles Seeking for any format:** Any subtitle format can be used for subtitle seek.
-- **Built-in Subtitles Downloader:** Supports opensubtitles.org
-- **Integrate with browser extensions:** Can work with any browser extensions, such as [Yomitan](https://github.com/yomidevs/yomitan) and [10ten](https://github.com/birchill/10ten-ja-reader).
-- **Customizable Dark Theme:** The theme is based on black and can be customized.
-- **Fully Customizable Shortcuts:** All keyboard shortcuts are fully customizable. The same action can be assigned to multiple keys!
-- **Built-in Cheat Sheet:** You can find out how to use the application in the application itself.
-- **Free, Open Source, Written in C#:** Written in C#/WPF, not C, so customization is super easy!
+---
 
-## 🖼️ Screenshot
+## Features
 
-![LLPlayer Screenshot](LLPlayer-screenshot.jpg)
+| Feature | Description |
+|---|---|
+| **ChickenRice JA → ZH** | Whole-file offline processing; Japanese audio produces simplified Chinese subtitles; exportable as SRT |
+| **One-click engine setup** | Detects GPU, VRAM, driver and CUDA, recommends the matching `-translate` package and installs it: split download, checksum, extraction, atomic replace |
+| **Online subtitles (SubtitleCat)** | Searches by title, attaches on hit; multiple candidates, traditional-to-simplified conversion, watermark removal, retry |
+| **Live ASR** | `whisper.cpp` and `faster-whisper` engines; streaming subtitles for live streams and online video |
+| **Subtitle translation** | Google / DeepL / OpenAI / Claude / Ollama / LM Studio and more |
+| **Dual subtitles** | Primary and secondary tracks shown together, e.g. original plus translation |
+| **Word lookup** | Click a word in the subtitles; integrates with Yomitan, 10ten, PDIC and similar |
+| **Bitmap subtitle OCR** | Converts PGS / VobSub image subtitles to text in real time |
+| **Online video** | Built-in yt-dlp plugin; paste a URL to play |
+| **Recording** | Video menu → Record (toggle); stream copy only, no re-encode |
+| **Update check** | Settings → About → Check for updates, compared against the latest GitHub release |
 
-[TED Talk - The mind behind Linux](https://www.ted.com/talks/linus_torvalds_the_mind_behind_linux)
+---
 
-## ✅ Requirements
+## Requirements
 
-[OS]
-* Windows 10 x64, Version 1903 later
-* Windows 11 x64
+| Item | Requirement |
+|---|---|
+| OS | Windows 10 x64 1903+ / Windows 11 |
+| Runtime | .NET 10 Desktop Runtime (required assemblies ship with the release) |
+| Redistributable | Microsoft Visual C++ 2022+ |
+| GPU | NVIDIA (CUDA 11.8 / 12.2 / 12.8); AMD discrete (ROCm, gfx101x–gfx120x); CPU works without a discrete GPU |
+| VRAM | GPU mode recommended at ≥ 6 GB; 4–5.9 GB uses the low-VRAM path; below 4 GB prefer CPU |
+| Disk | ~500 MB for the player; ~8 GB after the ChickenRice engine is installed |
 
-[Pre-requisites]
-* [.NET Desktop Runtime 10](https://dotnet.microsoft.com/en-us/download/dotnet/10.0)
-  * If not installed, a installer dialog will appear
-* [Microsoft Visual C++ Redistributable Version >= 2022](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist?view=msvc-170#latest-microsoft-visual-c-redistributable-version) (for Whisper ASR, Tesseract OCR)
-  * Note that if this is not installed, the app will launch, but **will crash when ASR or OCR is enabled**!
+---
 
-[For Nvidia User (RTX GPU)]
-  * Note: Having CUDA driver will make the generating of subtitles faster
-  [CUDA Toolkit](https://developer.nvidia.com/cuda-downloads)
+## Download and install
 
-## 🚀 Getting Started
+1. Download `LLPlayer-ChickenRice-v0.3.9.zip` from [Releases](https://github.com/skychenchang/LLPlayer-ChickenRice/releases).
+2. Extract anywhere (avoid special characters in the path) and run `LLPlayer.exe`.
+3. Configuration files are created in the program folder on first run.
+4. The ChickenRice engine is downloaded in-app on first use; no manual unzip or placement needed.
 
-1. **Download builds from [release](https://github.com/skychenchang/LLPlayer-ChickenRice/releases)**
+### Build from source
 
-2. **Launch LLPlayer**
-
-Please open `LLPlayer.exe`.
-
-3. **Open Settings**
-
-Press `CTRL+.` or click the settings icon on the seek bar to open the settings window.
-
-4. **Download Whisper Model for ASR**
-
-From `Subtitles > ASR` section, please download Whisper's models for `whisper.cpp`.
-You can choose from a variety of models, the larger the size, the higher the load and accuracy.
-
-Note that models with `En` endings are only available in English.
-
-`Audio Language` allows you to manually set the language of the video (audio). The default is auto-detection.
-
-If you want to use the `faster-whisper` engine instead of `whisper.cpp`, please download the engine instead of models from the settings.
-With `faster-whisper`, selected model is automatically downloaded the first time, so no prior download is required.
-
-A description of each engine can be found [here](https://github.com/umlx5h/LLPlayer/wiki/Whisper-Engine).
-
-5. **Set Translation Target Language**
-
-To use the translation function, please set your native language. This is called the `target language`.
-The `source language` is detected automatically.
-
-From `Subtitles > Translate` section, please set the `Target Language` at the top.
-
-The default translation engine is `GoogleV1`.
-
-If you want to use another translation engine, you will need to configure it in settings. You will find detail information in [here](https://github.com/umlx5h/LLPlayer/wiki/Translation-Engine).
-
-6. **Play any videos with subtitles!**
-
-You can play it from the context menu or by dropping the video.
-
-For online videos, you can also play it by pasting the URL with `CTRL+V` or from context menu.
-
-There are two `CC` buttons on the bottom seek bar.
-
-The left is the primary subtitle and the right is the secondary subtitle.
-Please set your learning language for the primary subtitle and your native language for the secondary subtitle.
-
-Adding external subtitles is done in the same way as for videos, either by dragging or from the context menu.
-
-7. **Open CheatSheet**
-
-You can open a built-in CheatSheet by pressing `F1` or from ContextMenu.
-
-All keyboard and mouse controls are explained.
-Keyboard controls are fully customizable from the settings.
-
-## ❤️ Development Status
-
-Status: `Beta`  
-
-It has not yet been tested by enough users and may be unstable.
-
-Significant changes may be made to the UI and settings.  
-I will actively make breaking changes during version `0.X.X`.
-
-(Configuration files may not be backward compatible when updated.)
-
-## 🔨 Build
-
-1. **Clone the Repository**
+Requirements: Windows + .NET SDK 10.
 
 ```bash
-$ git clone git@github.com:skychenchang/LLPlayer-ChickenRice.git
+git clone https://github.com/skychenchang/LLPlayer-ChickenRice.git
+cd LLPlayer-ChickenRice
+
+dotnet publish LLPlayer/LLPlayer.csproj -c Release -o ./publish \
+  -p:SourceRevisionId=local-build
+
+# FFmpeg runtime DLLs must be copied next to the executable
+cp -r FFmpeg ./publish/FFmpeg
 ```
 
-2. **Open Project**
-
-Install Visual Studio or JetBrains Rider and open the following slnx file.
+Run the tests:
 
 ```bash
-$ ./LLPlayer.slnx
+dotnet test FlyleafLibTests/FlyleafLibTests.csproj -c Release
 ```
 
-3. **Build**
+> `-p:SourceRevisionId=...` is written into `ProductVersion` (e.g. `0.3.9+local-build`). Building without it still runs; only the commit hash on the About page stays empty.
 
-Select `LLPlayer` project and then build and run.
+---
 
-## 🚩 Roadmaps
+## Quick start
 
-Guiding Principles for LLPlayer
+1. **Open a video**: drag it into the window, press `Ctrl+O`, or paste a URL for online video.
+2. **For Chinese subtitles**: Settings → Subtitles → ASR, select `ChickenRice (JA -> ZH, whole file)`, install the engine when prompted, then play.
+3. **Enable the track**: click the CC button in the bottom bar and check the ASR entry, or right-click → Subtitles → ASR.
+4. **Export**: right-click → Subtitles → Subtitle export, save as SRT.
 
-* Be a specialized player for language learning, not a general-purpose player
-  * So not to be a replacement for mpv or VLC
-* Support as many languages as possible
-* Provide some language-specific features as well
+Examples:
 
-### Now
+- Japanese drama: open a local `mp4` → ChickenRice produces Chinese subtitles → watch while it works → export SRT afterwards.
+- A film with no subtitles: leave ChickenRice unconfigured and let SubtitleCat search first; fall back to ASR only if nothing is found.
+- Only interested in part of a file: use right-click → Subtitles → Restart from here instead of reprocessing everything.
 
-- [ ] Improve core functionality
-  - [ ] ASR
-    - [X] Enable ASR subtitles with dual subtitles (one of them as translation)
-    - [ ] Pause and resume
+---
 
-  - [ ] Subtitles
-    - [ ] Customize language preference for primary and secondary subtitles, respectively, and automatic opening
-    - [ ] Enhanced local subtitle search
-    - [X] [Export ASR/OCR subtitle results to SRT file](https://github.com/umlx5h/LLPlayer/issues/12)
+## ChickenRice (JA → ZH)
 
-- [ ] Stabilization of the application
-- [ ] Allow customizable mouse shortcuts
-- [X] Documentation / More Help
+### One-click engine setup
 
-### Later
+Open Settings → Subtitles → ASR, select `ChickenRice (JA -> ZH, whole file)` and click **Download engine**.
 
-- [ ] Support for dictionary API or for specific languages (English, Japanese, ...)
-- [ ] Dedicated support for Japanese for watching anime.
-  - [X] Word Segmentation Handling
-  - [ ] [Incorporate Yomitan or 10ten to video player](https://github.com/umlx5h/LLPlayer/issues/13)
-- [ ] Text-to-Speech integration
-- [X] More translation engine such as local LLM
+The player first inspects the machine — OS and architecture, RAM, free disk space, GPU model, VRAM, driver version and CUDA capability — then recommends one package and explains why. The rules match the upstream release page:
 
-### Future
+| Hardware | Recommended package |
+|---|---|
+| GTX 10 / 16 series | `cu118` |
+| RTX 20 / 30 series | `cu122` (falls back to `cu118` on older drivers) |
+| RTX 40 series | `cu128` (driver ≥ 570) or `cu122` |
+| RTX 50 series | `cu128` only, driver must be ≥ 570 |
+| RX 5000 / 6000 / 7000 / 9000 | `gfx101x_dgpu` / `gfx103x_dgpu` / `gfx110x_all` / `gfx120x_all` |
+| gfx115x iGPU, no discrete GPU, VRAM < 4 GB | CPU mode (`cu118` package with `device=cpu`) |
 
-- [ ] Cross-Platform Support using Avalonia (Linux / Mac)
-- [X] Context-Aware Translation
-- [ ] Word Management (reference to LingQ, Language Reactor)
-- [ ] Anki Integration
+Install steps: read the official `.manifest` → download split parts (resumable) → verify the SHA-256 of the whole archive → extract in the background → atomically replace `Whisper\ChickenRice` → write device and precision settings. The download is about 4.9–6.0 GB depending on the runtime; the installed engine takes about 8 GB.
 
-## 🤝 Contribution
+Failures are reported explicitly instead of hanging: GitHub unreachable, not enough disk space, no matching package, incomplete part, checksum mismatch, corrupt archive, engine folder in use. Other runtimes can be picked manually, or you can open the release page.
 
-Contributions are welcome!
+> Manual installation also works: download the matching `-translate` package, extract it into `Whisper\ChickenRice`, make sure `infer.exe`, `models\` and `generation_config.json5` are present, then click **Check engine**.
 
-If you want to improve the core of the video player other than UI and language functions,
-LLPlayer uses Flyleaf as a core player library, so if you submit it there, I will actively incorporate the changes into the LLPlayer side.
+### Settings
 
-https://github.com/SuRGeoNix/Flyleaf
+| Setting | Default | Notes |
+|---|---|---|
+| Device | `cuda` | Use `cpu` without a discrete GPU; AMD also uses `cuda` (CTranslate2 HIP convention) |
+| Compute type | `auto` | On ≥ 6 GB VRAM keep `auto` and let the engine pick (bf16 on Ampere); use `int8_float16` for 4–5.9 GB |
+| Task | `translate` | Must be `translate` for JA → ZH; `transcribe` needs a transcription model |
+| Model directory | `models` | Relative to the engine folder, or an absolute path |
+| Progressive subtitles | on | Off = show everything only after the final SRT is ready |
+| Lead seconds | `30` | How far ahead of the playhead subtitles may be released |
+| Timeout (minutes) | `60` | Raise it for long files |
+| Extra arguments | empty | Appended verbatim; the media path is always last |
 
-For more information for developers, please check the following page.
+### How it works
 
-https://github.com/umlx5h/LLPlayer/wiki/For-Developers
+```
+Playback starts (one engine process in the background, playback is not blocked)
+   │
+   ├─ engine prints one DEBUG line per segment ──► parsed ──► released by
+   │   "playhead + lead time" ──► attached to the subtitle track
+   │
+   └─ process exits ──► read the final SRT (merged / de-duplicated / retimed)
+                     ──► replace preview subtitles and re-align to the playhead
+```
 
-[![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/umlx5h/LLPlayer)
+- **Whole-file processing**: ChickenRice has its own VAD and segment merge; the ~3 GB model is loaded once per file, not per audio chunk.
+- **Progressive release**: results are buffered by timestamp and released only when playback reaches them, so seeking never reorders subtitles.
+- **Final result wins**: the preview is for "watching now"; the authoritative SRT replaces it when the engine exits.
 
-Please read [CONTRIBUTING.md](CONTRIBUTING.md) before submitting a pull request.
+### Notes
 
-## 🙏 Special Thanks
+1. **Turn off auto-translate.** ChickenRice already outputs Chinese; leaving auto-translate on translates it again.
+2. **Local files only.** Live streams, `http(s)` and `m3u8` are rejected; use `faster-whisper` for real-time cases.
+3. **First run is slow.** Loading the ~3 GB model takes from ten seconds to a minute depending on disk and VRAM; playback is unaffected.
+4. **Network shares are slow.** Reading from SMB is usually the bottleneck; copy the file to a local disk for a large speed-up.
+5. **Not enough VRAM**: drop to `int8_float16` or `device=cpu`; below 4 GB prefer CPU.
+6. **One file at a time**: switching media cancels the previous job.
+7. **Licensing**: the engine and models follow their upstream licenses; check before commercial use.
 
-LLPlayer would not exist without the following!
+### Troubleshooting
 
-### For Libraries
+| Symptom | Fix |
+|---|---|
+| Check engine reports missing files | Verify `infer.exe`, `models\`, the VAD model and `generation_config.json5` |
+| "Cannot process online streams" | Use a local file, or switch to `faster-whisper` |
+| Subtitles stay English/Japanese | Turn off auto-translate; make sure Task is `translate` |
+| Progress but no subtitles | Clear extra arguments; confirm the engine prints DEBUG segment lines |
+| CUDA / VRAM errors | Use the matching CUDA package; set `int8_float16`; or `device=cpu` |
+| Install fails at the last step | The engine folder is in use; stop recognition and retry |
 
-* [SuRGeoNix/Flyleaf](https://github.com/SuRGeoNix/Flyleaf)
+---
 
-In implementing LLPlayer, I used the Flyleaf .NET library instead of [libmpv](https://github.com/mpv-player/mpv/tree/master/libmpv) or [libVLC](https://www.videolan.org/vlc/libvlc.html), and I think it was the right decision!
+## Online subtitles (SubtitleCat)
 
-The simplicity of the library makes it easy to modify, and development productivity is very high using C#/.NET and Visual Studio.
+When a local file has no embedded, sidecar or local subtitles, the player searches [SubtitleCat](https://www.subtitlecat.com/) by title for simplified Chinese subtitles. On a hit it downloads and attaches them; on miss, timeout or rate limiting it **silently falls back**.
 
-With libmpv and libVLC, modifications on the library side would be super difficult.
+- **Entry points**: Settings → Subtitles → Online subtitles (SubtitleCat) for the switch, timeout and candidate count; right-click → Subtitles → `SubtitleCat search`.
+- **Policy**: serial requests, 2 s minimum interval, 10 s total budget; a 10-minute cooldown after consecutive failures; results cached 6 hours on hit, 10 minutes on miss.
+- **Post-processing**: traditional-to-simplified conversion, timeline normalization, watermark/ad removal, UTF-8 normalization.
+- **Alternatives**: up to 4 Chinese candidates are attached under Subtitles → External, best first.
+- **Status**: the top of the subtitle menu shows searching / loaded / not found / site timeout / cooling down, plus a retry entry.
+- **Manual**: Settings → Subtitles → Subtitle download, with an `OpenSubtitles` / `SubtitleCat` source switch.
 
-The author has been very helpful in answering beginner questions and responding very quickly.
+> The site has no official API and is protected by Cloudflare, so automatic search is best-effort.
 
-Flyleaf comes with a sample WPF player, and I used quite a bit. Thank you very much.
+---
 
-* [openai/whisper](https://github.com/openai/whisper)
-* [sandrohanea/whisper.net](https://github.com/sandrohanea/whisper.net)
-* [ggerganov/whisper.cpp](https://github.com/ggerganov/whisper.cpp)
+## Other features
 
-Subtitle generation is achived by OpenAI Whisper, whisper.cpp and its binding whisper.net.
-LLPlayer simply uses these libraries to generate subtitles.
-Thank you for providing this for free!
+| Action | Where |
+|---|---|
+| Primary / secondary subtitle switch | Two CC buttons in the bottom bar |
+| Audio / video track switch | Audio and video buttons in the bottom bar |
+| Subtitle position, size, dual-subtitle separator | Settings → Subtitles |
+| Subtitle sidebar (original/translation list) | Sidebar button in the bottom bar |
+| Word lookup | Click a word; configure under Settings → Subtitles |
+| Subtitle export / download | Right-click → Subtitles |
+| Recording | Video menu → Record (toggle) |
+| Debug overlay | Right-click → Show debug info |
+| Update check | Settings → About → Check for updates |
+| Full shortcut list | Right-click → Keyboard shortcuts |
 
-* [Sicos1977/TesseractOCR](https://github.com/Sicos1977/TesseractOCR) : For Tessseract OCR
-* [MaterialDesignInXAML/MaterialDesignInXamlToolkit](https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit) : For UI
-* [searchpioneer/lingua-dotnet](https://github.com/searchpioneer/lingua-dotnet) : For Language Detection
-* [CharsetDetector/UTF-unknown](https://github.com/CharsetDetector/UTF-unknown) : For Charset Detection
-* [sskodje/WpfColorFont](https://github.com/sskodje/WpfColorFont) : For Font Selection
+**UI language**: Chinese by default. Settings → Player → Interface → Interface language switches between `English` and `中文`; the change applies and is saved immediately to `LLPlayer.Config.json`.
 
-### For Apps
+**Common shortcuts**:
 
-* [Language Reactor](https://chromewebstore.google.com/detail/language-reactor/hoombieeljmmljlkjmnheibnpciblicm)
+| Action | Key |
+|---|---|
+| Open file | `Ctrl+O` |
+| Settings | `Ctrl+,` |
 
-Browser Extension for Netflix.
-LLPlayer is mainly inspired by this with its functionality and interface.
-(Not enough functionality yet, though).
+**Subtitle activity**: during recognition the screen shows `Identifying subtitles... N%`, then `Subtitles ready`, or `Subtitle generation failed (click retry)` on failure.
 
-## ❓ FAQ
+---
 
-#### Q: Does ASR or OCR or translation require network communication?
+## Configuration
 
-ASR (auto-generated subtitles) and OCR subtitles are all performed locally.  
-Therefore, no network communication occurs at all.
+Three JSON files live in the program folder and are created on first run:
 
-However, the model needs to be downloaded only once for the first time, and this is the only place where network communication occurs.
+| File | Contents |
+|---|---|
+| `LLPlayer.Config.json` | Application settings such as UI language (`MenuUILanguage`) |
+| `LLPlayer.PlayerConfig.json` | Player, subtitle, translation and ASR settings; ChickenRice lives under `Subtitles.ChickenRiceConfig` |
+| `LLPlayer.Engine.json` | Playback engine settings |
 
-Translation works locally if you choose Ollama or LM Studio API.  
-Your privacy is fully guaranteed because it is free and OSS.
+Frequently used `ChickenRiceConfig` keys:
 
-#### Q: How can I speed up the ASR? (whisper.cpp)
+| Key | Default | Notes |
+|---|---|---|
+| `Device` | `cuda` | `cuda` / `cpu` |
+| `ComputeType` | `auto` | `auto` / `int8_float16` / `float16` / `int8` |
+| `Task` | `translate` | `translate` / `transcribe` |
+| `ModelDirectory` | `models` | Relative to the engine folder or absolute |
+| `ProgressiveEnabled` | `true` | Progressive subtitle switch |
+| `ProgressiveLeadSeconds` | `30` | Release lead time |
+| `TimeoutMinutes` | `60` | Per-file timeout |
+| `ExtraArguments` | empty | Extra engine arguments |
+| `UseManualEngine` / `ManualEnginePath` | off / empty | Point at a custom engine |
+| `InstalledPackageId` | — | Last auto-installed package, e.g. `cu122` |
 
-By default, only the CPU is used to generate subtitles.
-Setting `Threads` to `2 or more` from the ASR settings may improve performance.
+---
 
-Note that setting it above the number of CPU threads is meaningless.
+## FAQ
 
-If your machine is equipped with a NVIDIA or AMD GPU, you can expect even faster generation by enabling `CUDA` or `Vulkan` from the `Hardware Options` in the ASR settings.
+**Does it need the internet?**
+ChickenRice recognition does not. Engine downloads, online subtitles, online video and online translation do.
 
-Certain runtimes may require a toolkit to be installed in advance. See the link below for details.
+**Can it subtitle live streams in real time?**
+No. ChickenRice processes whole files offline; use `faster-whisper` for live content.
 
-https://github.com/sandrohanea/whisper.net?tab=readme-ov-file#runtimes-description
+**Task Manager shows `infer.exe` at 0% GPU — is it using the CPU?**
+CUDA compute is often not attributed to the 3D/Video GPU engines in Task Manager, and the GPU idles while the file is being read. Check the process list in `nvidia-smi` instead.
 
-The available ones will be used in order of priority from the top. Note that changing the hardware options settings will require a restart.
+**Can I run it with only 4 GB of VRAM?**
+Yes. The installer selects the low-VRAM path (`int8_float16`); CPU mode is safer still.
 
-#### Q: What if I want to look up a dictionary from a word?
+**Can I show Japanese and Chinese together?**
+Yes. Use ChickenRice for the primary Chinese track and attach a Japanese subtitle as the secondary track.
 
-You can translate words, but cannot currently look up dictionaries.
+**I closed the player mid-processing. What happens?**
+The job ends with the process and temporary files are cleaned up; the next playback starts over.
 
-I plan to support the dictionary API in the future, but is not currently supported because it is difficult to support a lot of languages.
+**Why does the About page point to skychenchang/LLPlayer-ChickenRice?**
+This project is a derivative of LLPlayer; code and issues live in this repository.
 
-Instead, you can copy selected words to the clipboard.
-Certain dictionary tools can monitor the clipboard and search for words.
+---
 
-For English-English dictionaries, [LDOCE5 Viewer X](https://github.com/umlx5h/LDOCE5ViewerX) is highly recommended.
+## Changes
 
-#### Q: Can I use browser extensions such as Yomitan or 10ten?
+**0.3.9** (since 0.3.5)
 
-Currently not available within the video player, but you can send subtitle text to your browser via the clipboard.
-Thus, you can check the meaning of words with any browser extension such as [Yomitan](https://github.com/yomidevs/yomitan), [10ten](https://github.com/birchill/10ten-ja-reader).
+- Added: one-click ChickenRice engine installation (hardware detection → recommendation → resumable split download → SHA-256 → extraction → atomic replace)
+- Added: on-screen subtitle activity status (progress, failure message, retry)
+- Added: Subtitle menu entries **Restart from here** and **Retry**
+- Added: source-language hint from the file name; **Model Status** panel (Whisper models / ChickenRice engine / translation target)
+- Added: **Record (toggle)** in the video menu
+- Online subtitles: multiple candidates, traditional-to-simplified conversion, timeline normalization, watermark removal, status line, retry, dual-source manual downloader
+- Fixed: XAML crash from the dialog window style, missing ViewModel injection, read-only two-way binding on the progress bar, misplaced reads in the split-part stream, cross-volume staging
+- Changed: GPU compute type now defaults to the engine's own choice (≥ 6 GB); only the low-VRAM path forces `int8_float16`
 
-A little preparation is required, please check following page.  
-https://github.com/umlx5h/LLPlayer/wiki/Browser-Extensions-Integration
+**0.3.5**: update check, ChickenRice download entry point, stability fixes.
 
-#### Q: How do I update yt-dlp.exe?
+---
 
-`yt-dlp.exe` is located in the following path.
+## Layout
 
-`Plugins/YoutubeDL/yt-dlp.exe`
+```
+LLPlayer-ChickenRice/
+├─ LLPlayer/                       # WPF application
+│  ├─ Controls/Settings/           # Settings pages
+│  ├─ Services/                    # Config, actions, online subtitles, engine installer, localization
+│  └─ ViewModels/ Views/           # MVVM layer (incl. the ChickenRice install dialog)
+├─ FlyleafLib/
+│  ├─ MediaPlayer/                 # ASR service, progressive buffer, subtitles
+│  ├─ Online/                      # SubtitleCat client, parser, cache
+│  └─ ChickenRice/                 # Package rules, manifest parser
+├─ FlyleafLibTests/                # Unit and integration tests
+├─ Plugins/YoutubeDL/              # Online video plugin
+├─ FFmpeg/                         # FFmpeg runtime libraries
+├─ Whisper/ChickenRice/            # Engine and models (auto-installed)
+└─ LLPlayer.slnx
+```
 
-You can download latest version executable from the following.
+---
 
-https://github.com/yt-dlp/yt-dlp/releases/
+## Special Thanks
 
-If you want to update, please download and copy it to the specified path.
+LLPlayer would not exist without the following.
 
-#### Q: What is the difference between VLC and LLPlayer?
+### Libraries
 
-VLC is a general-purpose media player.  
-In contrast, LLPlayer has many useful features especially for language learning.
+- [SuRGeoNix/Flyleaf](https://github.com/SuRGeoNix/Flyleaf) — playback core. LLPlayer uses Flyleaf instead of libmpv or libVLC; its sample WPF player was reused heavily.
+- [openai/whisper](https://github.com/openai/whisper), [sandrohanea/whisper.net](https://github.com/sandrohanea/whisper.net), [ggerganov/whisper.cpp](https://github.com/ggerganov/whisper.cpp) — subtitle generation.
+- [Sicos1977/TesseractOCR](https://github.com/Sicos1977/TesseractOCR) — OCR.
+- [MaterialDesignInXAML/MaterialDesignInXamlToolkit](https://github.com/MaterialDesignInXAML/MaterialDesignInXamlToolkit) — UI.
+- [searchpioneer/lingua-dotnet](https://github.com/searchpioneer/lingua-dotnet) — language detection.
+- [CharsetDetector/UTF-unknown](https://github.com/CharsetDetector/UTF-unknown) — charset detection.
+- [sskodje/WpfColorFont](https://github.com/sskodje/WpfColorFont) — font selection.
 
-|                                  | VLC                    | LLPlayer                        |
-| -------------------------------- | ---------------------- | ------------------------------- |
-| Cross-Platform (Win, Linux, Mac) | ✔️                      | ❌                               |
-| Auto-generated subtitles         | not yet (whisper.cpp)  | ✔️ (whisper.cpp, faster-whisper) |
-| Real-time translation            | not yet                | ✔️                               |
-| Local translation                | not yet (SeamlessM4t?) | ✔️ (Ollama, LM Studio)           |
-| Online translation               | ❌                      | ✔️ (Google, DeepL, OpenAI)       |
-| Context-aware translation        | ❌                      | ✔️ (by LLM)                      |
-| Word Translation                 | ❌                      | ✔️                               |
-| Word Search                      | ❌                      | ✔️                               |
-| Subtitle Sidebar                 | ❌                      | ✔️                               |
-| Incremental Subtitle Search      | ❌                      | ✔️                               |
-| Subtitle Seeking                 | ❌                      | ✔️                               |
-| Dual Subtitles                   | ✔️ (awkward to use)     | ✔️                               |
+### Apps
 
-#### Q: Why perform subtitle generation and translation in real time?
+- [Language Reactor](https://chromewebstore.google.com/detail/language-reactor/hoombieeljmmljlkjmnheibnpciblicm) — the main inspiration for LLPlayer's functionality and interface.
 
-Laziness is the main reason. Generating subtitles in advance is quite tedious, especially for online video.  
-ASR and translation can be performed from any playback position, so even if you only want to watch a portion of the video with subtitles, you can do so without waiting at all.
+---
 
-In addition, advances in software and hardware allow for maximum accuracy in ASR and translation.
+## Credits and license
 
-## 📝 LICENSE
+Interface, playback and subtitle framework come from [umlx5h/LLPlayer](https://github.com/umlx5h/LLPlayer); Japanese-to-Chinese capability comes from
+[TransWithAI/Faster-Whisper-TransWithAI-ChickenRice](https://github.com/TransWithAI/Faster-Whisper-TransWithAI-ChickenRice);
+the playback core is [SuRGeoNix/Flyleaf](https://github.com/SuRGeoNix/Flyleaf).
 
-This project is licensed under the [GPL-3.0 license](LICENSE).
+Additional dependencies and thanks are listed under Special Thanks above.
+
+License: [GPL-3.0](./LICENSE). The ChickenRice engine and models carry their own upstream licenses.

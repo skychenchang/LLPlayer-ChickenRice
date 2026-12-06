@@ -221,6 +221,10 @@ AncestorType={x:Type MenuItem}}}">
 
     <!-- Primary Subtitle -->
     <collections:ArrayList x:Key="MenuSubtitlesStreams" x:Shared="False">
+        <MenuItem Header="{Binding FL.SubtitleCatStatus.Text}" IsEnabled="False" />
+        <MenuItem Header="Retry online subtitles" Command="{Binding FL.Action.CmdRetrySubtitleCat}" Icon="{materialDesign:PackIcon Kind=Refresh}"/>
+        <Separator Margin="0,4" />
+
         <MenuItem Header="Embedded"
                   Tag="0"
                   ItemsSource="{Binding FL.Player.Subtitles.Streams}"
@@ -240,6 +244,8 @@ AncestorType={x:Type MenuItem}}}">
                   ToolTip="If you run it again when it is already enabled, subtitles will be regenerated from the playback position."
                   IsCheckable="True"
                   IsChecked="{Binding FL.Player.Subtitles[0].EnabledASR, Mode=OneWay}" />
+        <MenuItem Header="Restart from here" Command="{Binding FL.SubtitleActivity.CmdRestart}" Icon="{materialDesign:PackIcon Kind=Restart}"/>
+        <MenuItem Header="Retry" Command="{Binding FL.SubtitleActivity.CmdRetry}" Icon="{materialDesign:PackIcon Kind=Refresh}"/>
 
         <MenuItem Header="Off"
                   Command="{Binding FL.Player.Commands.SubtitlesOff}"
@@ -255,6 +261,10 @@ AncestorType={x:Type MenuItem}}}">
 
     <!-- Secondary Subtitle -->
     <collections:ArrayList x:Key="MenuSubtitlesStreams2" x:Shared="False">
+        <MenuItem Header="{Binding FL.SubtitleCatStatus.Text}" IsEnabled="False" />
+        <MenuItem Header="Retry online subtitles" Command="{Binding FL.Action.CmdRetrySubtitleCat}" Icon="{materialDesign:PackIcon Kind=Refresh}"/>
+        <Separator Margin="0,4" />
+
         <MenuItem Header="Embedded"
                   Tag="1"
                   ItemsSource="{Binding FL.Player.Subtitles.Streams}"
@@ -274,6 +284,8 @@ AncestorType={x:Type MenuItem}}}">
                   ToolTip="If you run it again when it is already enabled, subtitles will be regenerated from the playback position."
                   IsCheckable="True"
                   IsChecked="{Binding FL.Player.Subtitles[1].EnabledASR, Mode=OneWay}" />
+        <MenuItem Header="Restart from here" Command="{Binding FL.SubtitleActivity.CmdRestart}" Icon="{materialDesign:PackIcon Kind=Restart}"/>
+        <MenuItem Header="Retry" Command="{Binding FL.SubtitleActivity.CmdRetry}" Icon="{materialDesign:PackIcon Kind=Refresh}"/>
 
         <MenuItem Header="Off"
                   Command="{Binding FL.Player.Commands.SubtitlesOff}"
@@ -373,6 +385,9 @@ AncestorType={x:Type MenuItem}}}">
         </MenuItem>
 
         <MenuItem Header="Subtitles" Icon="{materialDesign:PackIcon Kind=CcOutline}">
+            <MenuItem Header="{Binding FL.SubtitleCatStatus.Text}" IsEnabled="False" />
+            <MenuItem Header="Retry online subtitles" Command="{Binding FL.Action.CmdRetrySubtitleCat}" Icon="{materialDesign:PackIcon Kind=Refresh}"/>
+            <Separator Margin="0,6" />
             <MenuItem Header="Enabled" IsCheckable="True" IsChecked="{Binding FL.PlayerConfig.Subtitles.Enabled}"/>
             <MenuItem Header="Fonts..." Command="{Binding FL.Action.CmdSetSubtitlesFont}" Icon="{materialDesign:PackIcon Kind=FormatTextVariantOutline}"/>
             <MenuItem Header="{Binding FL.PlayerConfig.Subtitles[0].Delay, Converter={StaticResource TicksToMilliSecondsConv}}" HeaderStringFormat="Delay 1st ({0})">
@@ -479,6 +494,8 @@ AncestorType={x:Type MenuItem}}}">
             <MenuItem Header="Streams" ItemsSource="{StaticResource MenuSubtitlesStreams}"/>
             <MenuItem Header="Subs Downloader" Command="{Binding FL.Action.CmdOpenWindowSubsDownloader}" Icon="{materialDesign:PackIcon Kind=Download}"/>
             <MenuItem Header="Subs Exporter"   Command="{Binding FL.Action.CmdOpenWindowSubsExporter}" Icon="{materialDesign:PackIcon Kind=FileExport}"/>
+            <MenuItem Header="SubtitleCat Search" Command="{Binding FL.Action.CmdOpenSubtitleCat}" Icon="{materialDesign:PackIcon Kind=Magnify}"/>
+            <MenuItem Header="SubtitleCat Home" Command="{Binding FL.Action.CmdOpenSubtitleCatZh}" Icon="{materialDesign:PackIcon Kind=Translate}"/>
         </MenuItem>
 
         <MenuItem Header="Video" Icon="{materialDesign:PackIcon VideoOutline}">
@@ -569,6 +586,7 @@ AncestorType={x:Type MenuItem}}}">
                 <MenuItem Header=" x 0.50"  CommandParameter="0.50" Command="{Binding FL.Player.Commands.SpeedSet}"/>
             </MenuItem>
             <MenuItem Header="Streams" ItemsSource="{StaticResource MenuVideoStreams}"/>
+            <MenuItem Header="Record (toggle)" Command="{Binding FL.Action.CmdToggleRecording}" Icon="{materialDesign:PackIcon Kind=RecordRec}" />
 
             <MenuItem Header="Take a Snapshot" Command="{Binding FL.Player.Commands.TakeSnapshot}" Icon="{materialDesign:PackIcon Kind=PhotoCamera}"/>
             <MenuItem Header="V.Sync" IsCheckable="True" IsChecked="{Binding FL.PlayerConfig.Video.VSync}"/>

@@ -14,7 +14,22 @@ namespace LLPlayer.ViewModels;
 public class SubtitlesDownloaderDialogVM : Bindable, IDialogAware
 {
     public FlyleafManager FL { get; }
-    private readonly OpenSubtitlesProvider _subProvider;
+
+    public IReadOnlyList<ISubtitleSearchProvider> Providers { get; }
+
+    private ISubtitleSearchProvider _selectedProvider;
+    public ISubtitleSearchProvider SelectedProvider
+    {
+        get => _selectedProvider;
+        set
+        {
+            if (value is null)
+                return;
+
+            if (Set(ref _selectedProvider, value))
+                OnPropertyChanged(nameof(CanSearch));
+        }
+    }
 
     public SubtitlesDownloaderDialogVM(
         FlyleafManager fl,
@@ -22,12 +37,17 @@ public class SubtitlesDownloaderDialogVM : Bindable, IDialogAware
         )
     {
         FL = fl;
-        _subProvider = subProvider;
+        Providers =
+        [
+            new OpenSubtitlesSearchProvider(subProvider),
+            new SubtitleCatSearchProvider()
+        ];
+        _selectedProvider = Providers[0];
     }
 
-    public ObservableCollection<SearchResponse> Subs { get; } = new();
+    public ObservableCollection<SubtitleSearchResult> Subs { get; } = new();
 
-    public SearchResponse? SelectedSub
+    public SubtitleSearchResult? SelectedSub
     {
         get;
         set
@@ -51,22 +71,23 @@ public class SubtitlesDownloaderDialogVM : Bindable, IDialogAware
         }
     } = string.Empty;
 
-    public bool CanSearch => !string.IsNullOrWhiteSpace(Query);
+    public bool CanSearch => SelectedProvider != null && !string.IsNullOrWhiteSpace(Query);
     public bool CanAction => SelectedSub != null;
 
     public AsyncDelegateCommand CmdSearch => field ??= new AsyncDelegateCommand(async () =>
     {
         Subs.Clear();
 
-        IList<SearchResponse> result;
+        IReadOnlyList<SubtitleSearchResult> result;
 
         try
         {
-            result = await _subProvider.Search(Query);
+            result = await SelectedProvider.SearchAsync(Query, CancellationToken.None);
         }
         catch (Exception ex)
         {
-            ErrorDialogHelper.ShowUnknownErrorPopup($"Cannot search subtitles from opensubtitles.org: {ex.Message}", UnknownErrorType.Network, ex);
+            ErrorDialogHelper.ShowUnknownErrorPopup(
+                $"Cannot search subtitles from {SelectedProvider.Name}: {ex.Message}", UnknownErrorType.Network, ex);
             return;
         }
 
@@ -96,19 +117,24 @@ public class SubtitlesDownloaderDialogVM : Bindable, IDialogAware
         }
 
         byte[] subData;
+        string fileName;
 
         try
         {
-            (subData, _) = await _subProvider.Download(sub);
+            (subData, fileName, _) = await SelectedProvider.DownloadAsync(sub, CancellationToken.None);
         }
         catch (Exception ex)
         {
-            ErrorDialogHelper.ShowUnknownErrorPopup($"Cannot load the subtitle from opensubtitles.org: {ex.Message}", UnknownErrorType.Network, ex);
+            ErrorDialogHelper.ShowUnknownErrorPopup(
+                $"Cannot load the subtitle from {SelectedProvider.Name}: {ex.Message}", UnknownErrorType.Network, ex);
             return;
         }
 
+        fileName = string.Concat(fileName.Select(c =>
+            Path.GetInvalidFileNameChars().Contains(c) ? '_' : c));
+
         string subDir = Path.Combine(Path.GetTempPath(), App.Name, "Subs");
-        string subPath = Path.Combine(subDir, sub.SubFileName);
+        string subPath = Path.Combine(subDir, fileName);
         if (!Directory.Exists(subDir))
         {
             Directory.CreateDirectory(subDir);
@@ -194,11 +220,12 @@ public class SubtitlesDownloaderDialogVM : Bindable, IDialogAware
 
             try
             {
-                (subData, _) = await _subProvider.Download(sub);
+                (subData, _, _) = await SelectedProvider.DownloadAsync(sub, CancellationToken.None);
             }
             catch (Exception ex)
             {
-                ErrorDialogHelper.ShowUnknownErrorPopup($"Cannot download the subtitle from opensubtitles.org: {ex.Message}", UnknownErrorType.Network, ex);
+                ErrorDialogHelper.ShowUnknownErrorPopup(
+                    $"Cannot download the subtitle from {SelectedProvider.Name}: {ex.Message}", UnknownErrorType.Network, ex);
                 return;
             }
 

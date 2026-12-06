@@ -40,6 +40,23 @@
                 FontWeight="Bold"
                 Margin="0 0 0 16" />
 
+            <GroupBox Header="Model Status">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0 2">
+                        <TextBlock Width="220" Text="Whisper models" />
+                        <TextBlock Text="{Binding WhisperModelsStatus}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0 2">
+                        <TextBlock Width="220" Text="ChickenRice engine" />
+                        <TextBlock Text="{Binding ChickenRiceEngineStatus}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0 2">
+                        <TextBlock Width="220" Text="Translation" />
+                        <TextBlock Text="{Binding TranslationStatus}" />
+                    </StackPanel>
+                </StackPanel>
+            </GroupBox>
+
             <GroupBox Header="Whisper Common">
                 <StackPanel>
                     <StackPanel Orientation="Horizontal">

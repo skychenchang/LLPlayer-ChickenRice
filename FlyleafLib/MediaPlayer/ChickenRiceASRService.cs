@@ -1,4 +1,4 @@
-using System.Collections.Concurrent;
+﻿using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -50,8 +50,9 @@ public static class ChickenRiceASRService
     /// Upstream emits one line per decoded segment at DEBUG level, both in the
     /// standard and in the smart-VAD path. Timestamps are absolute media time.
     /// </summary>
+    // Accepts both mm:ss.cc and hh:mm:ss.cc so segments past one hour are not lost.
     private static readonly Regex LiveSegmentReg = new(
-        @"^\s*\[(?<start>\d+:\d{2}\.\d{2})\s+-->\s+(?<end>\d+:\d{2}\.\d{2})\]\s?(?<text>.*)$",
+        @"^\s*\[(?<start>\d+(?::\d{2})*\.\d{2})\s+-->\s+(?<end>\d+(?::\d{2})*\.\d{2})\]\s?(?<text>.*)$",
         RegexOptions.Compiled | RegexOptions.CultureInvariant);
 
     /// <summary>
@@ -164,10 +165,6 @@ public static class ChickenRiceASRService
         args.Add("--device").Add(string.IsNullOrWhiteSpace(config.Device) ? "cuda" : config.Device);
         args.Add("--compute_type").Add(string.IsNullOrWhiteSpace(config.ComputeType) ? "auto" : config.ComputeType);
         args.Add("--task").Add(config.Task);
-        // Needed for progressive delivery: upstream logs each decoded segment at
-        // DEBUG level while processing. It is upstream's default; set it explicitly
-        // so a user-supplied --log_level in ExtraArguments cannot silently disable it.
-        args.Add("--log_level").Add("DEBUG");
 
         if (File.Exists(config.GenerationConfigPath))
             args.Add("--generation_config").Add(config.GenerationConfigPath);
@@ -176,6 +173,11 @@ public static class ChickenRiceASRService
 
         if (!string.IsNullOrWhiteSpace(config.ExtraArguments))
             result += " " + config.ExtraArguments.Trim();
+
+        // Progressive delivery parses each decoded segment from upstream DEBUG lines.
+        // argparse keeps the last occurrence of an option, so this is appended after
+        // ExtraArguments: a user-supplied --log_level cannot silently disable it.
+        result += " --log_level=DEBUG";
 
         // Positional argument MUST be last (argparse.REMAINDER swallows everything after it).
         ArgumentsBuilder positional = new();
@@ -547,19 +549,25 @@ public static class ChickenRiceASRService
     {
         result = TimeSpan.Zero;
         string[] parts = value.Split(':');
-        if (parts.Length != 2)
+        if (parts.Length is < 2 or > 3)
             return false;
 
-        string[] secondsPart = parts[1].Split('.');
+        string[] secondsPart = parts[^1].Split('.');
         if (secondsPart.Length != 2)
             return false;
 
-        if (!int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int minutes) ||
+        if (!int.TryParse(parts[^2], NumberStyles.Integer, CultureInfo.InvariantCulture, out int minutes) ||
             !int.TryParse(secondsPart[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out int seconds) ||
             !int.TryParse(secondsPart[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int centiseconds))
             return false;
 
-        result = TimeSpan.FromMinutes(minutes) +
+        int hours = 0;
+        if (parts.Length == 3 &&
+            !int.TryParse(parts[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out hours))
+            return false;
+
+        result = TimeSpan.FromHours(hours) +
+                 TimeSpan.FromMinutes(minutes) +
                  TimeSpan.FromSeconds(seconds) +
                  TimeSpan.FromMilliseconds(centiseconds * 10L);
         return true;

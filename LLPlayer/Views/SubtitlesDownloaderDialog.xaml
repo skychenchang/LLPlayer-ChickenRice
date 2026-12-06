@@ -34,25 +34,34 @@
             Margin="0,0,0,10">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
-            <TextBlock
+            <ComboBox
                 Grid.Column="0"
+                Width="150"
+                Margin="0,0,10,0"
+                VerticalAlignment="Center"
+                ItemsSource="{Binding Providers}"
+                DisplayMemberPath="Name"
+                SelectedItem="{Binding SelectedProvider}"/>
+            <TextBlock
+                Grid.Column="1"
                 FontSize="18"
                 Text="Query:"
                 Foreground="Gray"
                 VerticalAlignment="Center"
                 Margin="0,0,5,0"/>
             <TextBox
-                Grid.Column="1"
+                Grid.Column="2"
                 FontSize="18"
                 Text="{Binding Query, UpdateSourceTrigger=PropertyChanged}"
                 Padding="2"
                 VerticalAlignment="Center"/>
 
             <Button
-                Grid.Column="2"
+                Grid.Column="3"
                 IsDefault="True"
                 Command="{Binding CmdSearch}"
                 Content="Search"

@@ -31,12 +31,43 @@ public class SettingsSubtitlesASRVM : Bindable
     public FlyleafManager FL { get; }
     private readonly IDialogService _dialogService;
 
+    public string WhisperModelsStatus { get; private set => Set(ref field, value); } = "";
+    public string ChickenRiceEngineStatus { get; private set => Set(ref field, value); } = "";
+    public string TranslationStatus { get; private set => Set(ref field, value); } = "";
+
+    private void RefreshStatus()
+    {
+        try
+        {
+            string dir = WhisperConfig.ModelsDirectory;
+            int count = Directory.Exists(dir)
+                ? Directory.GetFiles(dir, "*.bin", SearchOption.AllDirectories).Length
+                : 0;
+            WhisperModelsStatus = count > 0
+                ? MenuStrings.Format("Installed ({0} models)", count)
+                : MenuStrings.Translate("Not installed");
+
+            string path = FL.PlayerConfig.Subtitles.ChickenRiceConfig.EnginePath;
+            ChickenRiceEngineStatus = !string.IsNullOrWhiteSpace(path) && File.Exists(path)
+                ? MenuStrings.Translate("Installed")
+                : MenuStrings.Translate("Not installed");
+
+            TranslationStatus = MenuStrings.Format(
+                "Translation target: {0}", FL.PlayerConfig.Subtitles.TranslateTargetLanguage);
+        }
+        catch
+        {
+            WhisperModelsStatus = ChickenRiceEngineStatus = TranslationStatus = "-";
+        }
+    }
+
     public SettingsSubtitlesASRVM(FlyleafManager fl, IDialogService dialogService)
     {
         FL = fl;
         _dialogService = dialogService;
 
         LoadDownloadedModels();
+        RefreshStatus();
 
         foreach (RuntimeLibrary library in FL.PlayerConfig.Subtitles.WhisperCppConfig.RuntimeLibraries)
         {
@@ -243,14 +274,8 @@ public class SettingsSubtitlesASRVM : Bindable
     /// </summary>
     public DelegateCommand CmdDownloadChickenRice => field ??= new(() =>
     {
-        try
-        {
-            HyperlinkHelper.OpenUrlInBrowser(ChickenRiceReleasesUrl);
-        }
-        catch (Exception ex)
-        {
-            ChickenRiceStatus = $"Cannot open the release page: {ex.Message}";
-        }
+        // Refresh the "Model Status" rows when the dialog closes (the engine may have been installed).
+        _dialogService.ShowDialog(nameof(ChickenRiceEngineDialog), null, _ => RefreshStatus());
     });
 
     public DelegateCommand CmdOpenModelFolder => field ??= new(() =>

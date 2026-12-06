@@ -53,6 +53,7 @@ public partial class App : PrismApplication
         containerRegistry.RegisterDialog<CheatSheetDialog>();
         containerRegistry.RegisterDialog<WhisperModelDownloadDialog>();
         containerRegistry.RegisterDialog<WhisperEngineDownloadDialog>();
+        containerRegistry.RegisterDialog<ChickenRiceEngineDialog>();
         containerRegistry.RegisterDialog<TesseractDownloadDialog>();
         containerRegistry.RegisterDialog<ErrorDialog>();
     }
@@ -152,7 +153,7 @@ public partial class App : PrismApplication
         string exeLocation = Process.GetCurrentProcess().MainModule!.FileName;
         FileVersionInfo fvi = FileVersionInfo.GetVersionInfo(exeLocation);
 
-        // Release builds carry "0.3.5+<SourceRevisionId>". Local/dev builds may
+        // Release builds carry "0.3.9+<SourceRevisionId>". Local/dev builds may
         // omit the suffix; keep the app usable instead of throwing at startup.
         string productVersion = fvi.ProductVersion ?? string.Empty;
         int plus = productVersion.IndexOf('+');

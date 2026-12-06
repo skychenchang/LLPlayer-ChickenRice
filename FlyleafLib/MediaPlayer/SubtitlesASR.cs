@@ -36,6 +36,24 @@ namespace FlyleafLib.MediaPlayer;
 /// </remarks>
 public class SubtitlesASR
 {
+    /// <summary>Progress of the active ASR run (per engine, UI-agnostic).</summary>
+    public event Action<SubtitlesASRProgress> ProgressChanged = delegate { };
+
+    private void Report(SubtitlesASRProgress progress) => ProgressChanged?.Invoke(progress);
+
+    private void ReportProgress(TimeSpan endTime)
+    {
+        long duration = _config.Subtitles.player.Duration;
+        if (duration <= 0)
+        {
+            Report(new(SubtitlesASRActivity.Identifying, 0, true));
+            return;
+        }
+
+        double fraction = Math.Clamp(endTime.Ticks / (double)duration, 0, 1);
+        Report(new(SubtitlesASRActivity.Identifying, fraction, false));
+    }
+
     private readonly SubtitlesManager _subtitlesManager;
     private readonly Config _config;
     private readonly Lock _locker = new();
@@ -203,9 +221,20 @@ public class SubtitlesASR
         {
             SubIndexSet.Add(subIndex);
 
+            // Snapshot the indices this run owns: TryCancel/Reset may modify the
+            // shared set concurrently, and the finally block must neither iterate
+            // it without the lock nor stop a restarted run's spinner.
+            int[] ownedIndices;
+            lock (_lockerSubs)
+            {
+                ownedIndices = [.. SubIndexSet];
+            }
+
             _cts = new CancellationTokenSource();
             CancellationToken token = _cts.Token;
             bool isChickenRice = _config.Subtitles.ASREngine == SubASREngineType.ChickenRice;
+
+            Report(new(SubtitlesASRActivity.Identifying, 0, !isChickenRice));
 
             SubtitleData MakeSub(SubtitleASRData data) => new()
             {
@@ -245,6 +274,7 @@ public class SubtitlesASR
                         }
 
                         _subtitlesManager[i].Add(MakeSub(data));
+                        ReportProgress(data.EndTime);
 
                         // ChickenRice injects while the whole-file engine is still
                         // running: re-evaluate the visible line for the current
@@ -343,6 +373,7 @@ public class SubtitlesASR
                 {
                     // TODO: L: Notify, express completion in some way
                     Utils.PlayCompletionSound();
+                    Report(new(SubtitlesASRActivity.Completed, 1, false));
 
                     if (isChickenRice)
                     {
@@ -358,13 +389,20 @@ public class SubtitlesASR
                     }
                 }
             }
+            catch (Exception ex)
+            {
+                Report(new(SubtitlesASRActivity.Failed, 0, false, ex.Message));
+                throw;
+            }
             finally
             {
                 // Always stop the spinner, including on engine failure, so playback and
-                // the subtitle UI are left in a usable state.
-                foreach (int i in SubIndexSet)
+                // the subtitle UI are left in a usable state. Only for the indices this
+                // run owns (snapshot), under the subs lock, so a concurrent restart's
+                // freshly started spinner is never disposed from here.
+                lock (_lockerSubs)
                 {
-                    lock (_lockerSubs)
+                    foreach (int i in ownedIndices)
                     {
                         // Stop spinner (required when dual ASR)
                         _subtitlesManager[i].StartLoading().Dispose();

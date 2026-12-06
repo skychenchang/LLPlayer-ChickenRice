@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.Text.Json;
 using FlyleafLib.MediaPlayer;
 
@@ -185,7 +185,7 @@ public class ChickenRiceIntegrationTests
 
         // Upstream logs each decoded segment at DEBUG while it is still running;
         // that is the live subtitle channel used by progressive playback.
-        Assert.Contains("--log_level DEBUG", args);
+        Assert.Contains("--log_level=DEBUG", args);
     }
 
     [Fact]
@@ -201,6 +201,18 @@ public class ChickenRiceIntegrationTests
 
         Assert.False(ChickenRiceASRService.TryParseLiveSegment(
             "Smart VAD chunk 1/3: 00:00:00,000 --> 00:00:30,000", "zh", out _));
+    }
+
+    [Fact]
+    public void TryParseLiveSegment_ParsesHourTimestamps()
+    {
+        // Media past one hour: upstream may emit hh:mm:ss.cc live lines.
+        Assert.True(ChickenRiceASRService.TryParseLiveSegment(
+            "[1:02:03.45 --> 1:02:06.00] 深夜字幕", "zh", out SubtitleASRData? data));
+        Assert.NotNull(data);
+        Assert.Equal("深夜字幕", data!.Text);
+        Assert.Equal(new TimeSpan(0, 1, 2, 3, 450), data.StartTime);
+        Assert.Equal(new TimeSpan(0, 1, 2, 6, 0), data.EndTime);
     }
 
     [Fact]

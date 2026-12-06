@@ -17,6 +17,8 @@ namespace LLPlayer.Services;
 
 public class AppActions
 {
+    private static readonly FlyleafLib.LogHandler Log = new("[AppActions ] ");
+
     private readonly Player _player;
     private readonly AppConfig _config;
     private FlyleafHost? _flyleafHost => _player.Host as FlyleafHost;
@@ -453,6 +455,71 @@ public class AppActions
     {
         _player.Activity.ForceFullActive();
         _dialogService.ShowSingleton(nameof(SubtitlesDownloaderDialog), true);
+    });
+
+    /// <summary>Opens SubtitleCat with the current media title as the query.</summary>
+    public DelegateCommand CmdOpenSubtitleCat => field ??= new(() =>
+    {
+        string? title = _player.Playlist.Selected?.Title;
+        HyperlinkHelper.OpenUrlInBrowser(FlyleafLib.Online.SubtitleCatUrls.Search(title));
+    });
+
+    /// <summary>Opens the SubtitleCat home page.</summary>
+    public DelegateCommand CmdOpenSubtitleCatZh => field ??= new(() =>
+    {
+        HyperlinkHelper.OpenUrlInBrowser(FlyleafLib.Online.SubtitleCatUrls.HomePage);
+    });
+
+    /// <summary>Toggles stream recording (remux only).</summary>
+    public DelegateCommand CmdToggleRecording => field ??= new(() =>
+    {
+        if (_player.decoder.IsRecording)
+        {
+            _player.decoder.StopRecording();
+            _player.OSDMessage = MenuStrings.Translate("Recording stopped");
+            return;
+        }
+
+        Microsoft.Win32.SaveFileDialog dialog = new()
+        {
+            Title = MenuStrings.Translate("Save recording"),
+            FileName = Path.GetFileNameWithoutExtension(_player.Playlist.Selected?.Title ?? "Recording"),
+            Filter = "Matroska (*.mkv)|*.mkv|MP4 (*.mp4)|*.mp4|All files (*.*)|*.*"
+        };
+
+        if (dialog.ShowDialog() != true)
+            return;
+
+        string path = dialog.FileName;
+        _player.decoder.StartRecording(ref path, false);
+
+        // StartRecording is void: confirm through the recorder state so a failed
+        // start (codec/disk error) is not announced as an active recording.
+        _player.OSDMessage = _player.decoder.IsRecording
+            ? MenuStrings.Format("Recording: {0}", Path.GetFileName(path))
+            : MenuStrings.Translate("Failed to start recording");
+    });
+
+    /// <summary>Clears cache/cooldown and retries the online search for the current item.</summary>
+    public DelegateCommand CmdRetrySubtitleCat => field ??= new(() =>
+    {
+        FlyleafLib.Online.SubtitleCatCache.Shared.Clear();
+        FlyleafLib.Online.SubtitleCatClient.ResetCooldown();
+
+        // The search is synchronous HTTP with throttling (it can take tens of
+        // seconds): run it on a worker thread like the automatic search on
+        // media open, and force it past the item's SearchedOnline flag.
+        System.Threading.Tasks.Task.Run(() =>
+        {
+            try
+            {
+                _player.decoder.SearchOnlineSubtitles(true);
+            }
+            catch (System.Exception e)
+            {
+                Log.Warn($"[SubtitleCat] retry search failed ({e.Message})");
+            }
+        });
     });
 
     public DelegateCommand CmdOpenWindowSubsExporter => field ??= new(() =>

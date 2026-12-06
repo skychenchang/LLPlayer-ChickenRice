@@ -11,6 +11,12 @@ public class FlyleafManager
     public Player Player { get; }
     public Config PlayerConfig => Player.Config;
     public FlyleafHost? FlyleafHost => Player.Host as FlyleafHost;
+
+    /// <summary>Shared status text for the online-subtitle source (both context menus bind it).</summary>
+    public SubtitleCatStatusPresenter SubtitleCatStatus { get; } = new();
+
+    /// <summary>Playback-page ASR activity overlay (progress / retry / restart).</summary>
+    public SubtitleActivityPresenter SubtitleActivity { get; }
     public AppConfig Config { get; }
     public AppActions Action { get; }
 
@@ -24,6 +30,7 @@ public class FlyleafManager
         // Load app configuration at this time
         Config = LoadAppConfig();
         Action = new AppActions(Player, Config, dialogService);
+        SubtitleActivity = new SubtitleActivityPresenter(this);
     }
 
     private AppConfig LoadAppConfig()
