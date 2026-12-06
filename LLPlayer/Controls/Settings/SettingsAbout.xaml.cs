@@ -214,6 +214,21 @@ public class SettingsAboutVM : Bindable
                 UpdateStatusText = MenuStrings.Translate("No published release is available yet.");
                 break;
 
+            case UpdateCheckKind.RateLimited:
+                VersionSummaryText = MenuStrings.Format("Current version: {0}", current);
+                UpdateStatusText = result.RetryAfterMinutes > 0
+                    ? MenuStrings.Format(
+                        "GitHub is rate limiting update checks. Try again in about {0} minutes.",
+                        result.RetryAfterMinutes)
+                    : MenuStrings.Translate("GitHub is rate limiting update checks. Try again later.");
+                break;
+
+            case UpdateCheckKind.NetworkError:
+                VersionSummaryText = MenuStrings.Format("Current version: {0}", current);
+                UpdateStatusText = MenuStrings.Translate(
+                    "Update check failed: no network connection or the request was blocked.");
+                break;
+
             default: // Failed
                 VersionSummaryText = MenuStrings.Format("Current version: {0}", current);
                 UpdateStatusText = MenuStrings.Translate(

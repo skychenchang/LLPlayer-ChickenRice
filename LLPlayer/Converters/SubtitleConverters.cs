@@ -4,6 +4,7 @@ using System.Windows.Data;
 using System.Windows.Media.Imaging;
 using FlyleafLib.MediaPlayer;
 using LLPlayer.Services;
+using LLPlayer.ViewModels;
 
 namespace LLPlayer.Converters;
 
@@ -213,17 +214,35 @@ public class SubIndexToDisplayStringConverter : IValueConverter
     {
         if (value is int subIndex)
         {
-            return subIndex == 0 ? "Primary" : "Secondary";
+            return MenuStrings.Translate(subIndex == 0 ? "Primary subtitle" : "Secondary subtitle");
         }
         return DependencyProperty.UnsetValue;
     }
 
+    // Display-only converter: the ComboBox binds SelectedItem to the index itself.
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        => DependencyProperty.UnsetValue;
+}
+
+[ValueConversion(typeof(SubtitlesExportDialogVM.TranslateExportOptions), typeof(string))]
+public class TranslateExportOptionsToDisplayStringConverter : IValueConverter
+{
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture)
     {
-        if (value is string str)
+        if (value is not SubtitlesExportDialogVM.TranslateExportOptions option)
+            return DependencyProperty.UnsetValue;
+
+        string? key = option switch
         {
-            return str == "Primary" ? 0 : 1;
-        }
-        return DependencyProperty.UnsetValue;
+            SubtitlesExportDialogVM.TranslateExportOptions.Original => "Original only",
+            SubtitlesExportDialogVM.TranslateExportOptions.TranslatedOnly => "Translated only",
+            SubtitlesExportDialogVM.TranslateExportOptions.TranslatedWithFallback => "Translated with fallback",
+            _ => null
+        };
+
+        return key is null ? DependencyProperty.UnsetValue : MenuStrings.Translate(key);
     }
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture)
+        => DependencyProperty.UnsetValue;
 }

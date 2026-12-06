@@ -72,7 +72,7 @@ public class SubtitlesExportDialogVM : Bindable, IDialogAware
 
         if (lines.Count == 0)
         {
-            ErrorDialogHelper.ShowKnownErrorPopup("There were no subtitles to export.", "Export");
+            ErrorDialogHelper.ShowKnownErrorPopup(MenuStrings.Translate("There were no subtitles to export."), MenuStrings.Translate("Export subtitles"));
             return;
         }
 
@@ -115,7 +115,7 @@ public class SubtitlesExportDialogVM : Bindable, IDialogAware
 
     #region IDialogAware
     public string Title { get; set => Set(ref field, value); }
-        = $"Subtitles Exporter - {App.Name}";
+        = MenuStrings.Format("Subtitles Exporter - {0}", App.Name);
     public double WindowWidth { get; set => Set(ref field, value); } = 350;
     public double WindowHeight { get; set => Set(ref field, value); } = 240;
 

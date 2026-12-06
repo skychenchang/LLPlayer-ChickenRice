@@ -1,4 +1,4 @@
-# LLPlayer-ChickenRice 0.3.9
+# LLPlayer-ChickenRice 0.3.10
 
 <p align="center"><img height="96" src="./LLPlayer.png"></p>
 
@@ -46,7 +46,6 @@ If embedded, sidecar and local subtitles all miss, the player searches SubtitleC
 | **Bitmap subtitle OCR** | Converts PGS / VobSub image subtitles to text in real time |
 | **Online video** | Built-in yt-dlp plugin; paste a URL to play |
 | **Recording** | Video menu → Record (toggle); stream copy only, no re-encode |
-| **Update check** | Settings → About → Check for updates, compared against the latest GitHub release |
 
 ---
 
@@ -65,7 +64,7 @@ If embedded, sidecar and local subtitles all miss, the player searches SubtitleC
 
 ## Download and install
 
-1. Download `LLPlayer-ChickenRice-v0.3.9.zip` from [Releases](https://github.com/skychenchang/LLPlayer-ChickenRice/releases).
+1. Download `LLPlayer-ChickenRice-v0.3.10.zip` from [Releases](https://github.com/skychenchang/LLPlayer-ChickenRice/releases).
 2. Extract anywhere (avoid special characters in the path) and run `LLPlayer.exe`.
 3. Configuration files are created in the program folder on first run.
 4. The ChickenRice engine is downloaded in-app on first use; no manual unzip or placement needed.
@@ -230,14 +229,6 @@ When a local file has no embedded, sidecar or local subtitles, the player search
 
 ## Configuration
 
-Three JSON files live in the program folder and are created on first run:
-
-| File | Contents |
-|---|---|
-| `LLPlayer.Config.json` | Application settings such as UI language (`MenuUILanguage`) |
-| `LLPlayer.PlayerConfig.json` | Player, subtitle, translation and ASR settings; ChickenRice lives under `Subtitles.ChickenRiceConfig` |
-| `LLPlayer.Engine.json` | Playback engine settings |
-
 Frequently used `ChickenRiceConfig` keys:
 
 | Key | Default | Notes |
@@ -281,6 +272,12 @@ This project is a derivative of LLPlayer; code and issues live in this repositor
 ---
 
 ## Changes
+
+**0.3.10**
+
+- Fixed: the subtitle export dialog (title, labels, combo items, warning, button) was not localized
+- Fixed: update checks reported "network failure" when the GitHub API was rate limiting; the primary path now reads the web redirect and no longer consumes API quota
+- Added: update checks distinguish "rate limited (with retry minutes)" from "network unavailable"
 
 **0.3.9** (since 0.3.5)
 
